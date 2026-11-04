@@ -38,7 +38,6 @@ int main() {
                 if (keyReleased->code == sf::Keyboard::Key::Down) movingDown = false;
             
             }
-            // Salamn
         }
 
         // the actual up-down movement depending the current state of two flags: if true (when keys are pressed), the up/down movement takes place. if false (when keys are released), the movement is finished
