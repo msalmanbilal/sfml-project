@@ -5,6 +5,82 @@
 using namespace std;
 using namespace sf;
 
+void Jet(RectangleShape& jet, float jetSpeed, bool movingUp, bool movingDown){
+
+    //the actual up-down movement depending the current state of two flags: if true (when keys are pressed), the up/down movement takes place. if false (when keys are released), the movement is finished
+
+    if (movingUp) jet.move({0.f, -jetSpeed});
+    if (movingDown) jet.move({0.f, jetSpeed});
+    /*
+    x-coordinate here is zero, but we don't want horizontal(left-right) movement,
+    we put jetSpeed and -jetSpeed for up-down movement in y-axis
+    */
+
+    //to make the jet not exceed the upper and lower boundary of the window
+    Vector2f currentPosition = jet.getPosition();
+
+    if (currentPosition.y < 0.f) jet.setPosition({currentPosition.x, 0.f});    //stops at the top
+    if (currentPosition.y > 570.f) jet.setPosition({currentPosition.x, 570.f});    //stops at the bottom
+
+}
+
+void Bullets(vector<float>& bulletX, vector<float>& bulletY, float bulletSpeed) {
+
+    for (int i = 0; i < bulletX.size();){ 
+        bulletX[i] += bulletSpeed; //moves the bullet to right by 10.f
+
+        //erases if the bullet goes off screen (crosses 800.f pixels)
+        if (bulletX[i] > 800.f) {
+            bulletX.erase(bulletX.begin() + i);
+            bulletY.erase(bulletY.begin() + i);
+            //i won't be incremented so the next bullet is safely shifted to the same index of the vector
+
+        } else i++; //move to next bullet if we didn't erase this one
+    }
+
+}
+
+void Enemies(vector<float>& enemyX, vector<float>& enemyY, float enemySpeed, Clock& spawnClock, float spawnInterval) {
+    
+    //respawning enemies after time interval
+    if (spawnClock.getElapsedTime().asSeconds() >= spawnInterval) {
+        spawnClock.restart();
+
+        //spawns an enemy on the right side at random Y height
+        float randomSpawnPlaceOnRight = static_cast<float>(rand() % 550);
+
+        /*
+        rand() generates a large random integer, % 550 limits that random number so that the height always remains between
+        0-549 ensuring enemy to spawn anywhere randomly on the right side of window, static_cast is for typecasting as
+        rand() outputs an integer while enemyY vector expects a float
+        */
+
+        enemyX.push_back(800.f);
+        enemyY.push_back(randomSpawnPlaceOnRight);
+    }
+
+    for (int i = 0; i < enemyX.size();) {
+        enemyX[i] -= enemySpeed;    //moves the enemy to the left
+
+
+        //if enemy touches the left side of the screen, to erase it:
+        if (enemyX[i] < -50.f) {
+            /*
+            why -50.f rather than 0?
+            because, by giving -50 ensures the enemy to completely slide off-screen and to get out of sight,
+            0 just vanishes the enemy when it just touch the left side of the screen.
+            */
+
+            enemyX.erase(enemyX.begin() + i);
+            enemyY.erase(enemyY.begin() + i);
+        } else i++;
+
+    }
+
+}
+
+
+
 int main() {
 
     //building our jet and window
@@ -39,7 +115,7 @@ int main() {
     vector<float> enemyY;
     float enemySpeed = 6.f;
 
-    Clock enemySpawnRate;
+    Clock enemySpawnClock;
     float enemySpawnInterval = 1.5f;   // enemy spawn rate (spawns a new enemy after every 1.5 sec)
 
 
@@ -86,75 +162,14 @@ int main() {
 
         }
 
-        //the actual up-down movement depending the current state of two flags: if true (when keys are pressed), the up/down movement takes place. if false (when keys are released), the movement is finished
-
-        if (movingUp) jet.move({0.f, -jetSpeed});
-        if (movingDown) jet.move({0.f, jetSpeed});
-        /*
-        x-coordinate here is zero, but we don't want horizontal(left-right) movement,
-        we put jetSpeed and -jetSpeed for up-down movement in y-axis
-        */
-
-
-        //to make the jet not exceed the upper and lower boundary of the window
-        Vector2f currentPosition = jet.getPosition();
-
-        if (currentPosition.y < 0.f) jet.setPosition({currentPosition.x, 0.f});    //stops at the top
-        if (currentPosition.y > 570.f) jet.setPosition({currentPosition.x, 570.f});    //stops at the bottom
-
-
-        for (int i = 0; i < bulletX.size();){ 
-            bulletX[i] += bulletSpeed; //moves the bullet to right by 10.f
-
-
-            //erases if the bullet goes off screen (crosses 800.f pixels)
-            if (bulletX[i] > 800.f) {
-                bulletX.erase(bulletX.begin() + i);
-                bulletY.erase(bulletY.begin() + i);
-                //i won't be incremented so the next bullet is safely shifted to the same index of the vector
-
-            } else i++; //move to next bullet if we didn't erase this one
-        }
-
-
-        //respawning enemies after time interval
-        if (enemySpawnRate.getElapsedTime().asSeconds() >= enemySpawnInterval) {
-            enemySpawnRate.restart();
-
-            //spawns an enemy on the right side at random Y height
-            float randomSpawnPlaceOnRight = static_cast<float>(rand() % 550);
-
-            /*
-            rand() generates a large random integer, % 550 limits that random number so that the height always remains between
-            0-549 ensuring enemy to spawn anywhere randomly on the right side of window, static_cast is for typecasting as
-            rand() outputs an integer while enemyY vector expects a float
-            */
-
-            enemyX.push_back(800.f);
-            enemyY.push_back(randomSpawnPlaceOnRight);
-        }
-
-        for (int i = 0; i < enemyX.size();) {
-            enemyX[i] -= enemySpeed;    //moves the enemy to the left
-
-
-            //if enemy touches the left side of the screen, to erase it:
-            if (enemyX[i] < -50.f) {
-                /*
-                why -50.f rather than 0?
-                because, by giving -50 ensures the enemy to completely slide off-screen and to get out of sight,
-                0 just vanishes the enemy when it just touch the left side of the screen.
-                */
-
-                enemyX.erase(enemyX.begin() + i);
-                enemyY.erase(enemyY.begin() + i);
-            } else i++;
-
-
-        }
+        Jet(jet, jetSpeed, movingUp, movingDown);
+        Bullets(bulletX, bulletY, bulletSpeed);
+        Enemies(enemyX, enemyY, enemySpeed, enemySpawnClock, enemySpawnInterval);
 
         window.clear(Color(15,15,30));
 
+
+        //drawing jet
         window.draw(jet);
 
         //drawing enemies
