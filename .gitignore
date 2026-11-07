@@ -1,3 +1,12 @@
 .idea/
 .vscode/
 .DS_Store
+.vs/
+out/
+x64/
+Debug/
+Release/
+build/
+*.exe
+*.pdb
+*.ilk

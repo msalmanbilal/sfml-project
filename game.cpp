@@ -1,11 +1,11 @@
-
 #include<SFML/Graphics.hpp>
 #include<vector>
+#include<iostream>
 
 using namespace std;
 using namespace sf;
 
-void Jet(RectangleShape& jet, float jetSpeed, bool movingUp, bool movingDown){
+void Jet(Sprite& jet, float jetSpeed, bool movingUp, bool movingDown){
 
     //the actual up-down movement depending the current state of two flags: if true (when keys are pressed), the up/down movement takes place. if false (when keys are released), the movement is finished
 
@@ -86,16 +86,27 @@ int main() {
     //building our jet and window
     RenderWindow window(VideoMode({800, 600}), "Fighter Jet");
     window.setFramerateLimit(60);           //60 frame limit ensures the game runs at a smooth and predictable speed on any computer, otherwise the game might crash on low-processing pcs
-
-    //defining jet
-    RectangleShape jet(Vector2f(60.f, 30.f));
-    jet.setFillColor(Color::Cyan);
-    jet.setPosition({100.f, 285.f});
+    // defining background
+    Texture bgTexture;
+    if (!bgTexture.loadFromFile("background.png")) {
+        cout << "Error loading background.png!" << endl;
+    }
+    Sprite bgSprite(bgTexture);
+    //defining jet graphics
+    Texture playerTexture;
+    if (!playerTexture.loadFromFile("player.png")) {
+        cout << "Error loading player.png!" << endl;
+    }
+    Sprite jet(playerTexture);
+    jet.setPosition({ 100.f,285.f });
     float jetSpeed = 6.f;
 
-    //defining bullet
-    RectangleShape bullet(Vector2f(12.f, 4.f));
-    bullet.setFillColor(Color::Yellow);
+    //defining bullet graphics
+    Texture bulletTexture;
+    if (!bulletTexture.loadFromFile("bullet.png")) {
+        cout << "Error loading bullet.png!" << endl;
+    }
+    Sprite bulletSprite(bulletTexture);
 
     //bullets being fired by the plane
     vector<float> bulletX;
@@ -106,9 +117,12 @@ int main() {
     bulletY stores the coordinates matching each that of bulletX
     */
 
-    //defining enemy jets
-    RectangleShape enemyJets(Vector2f(60.f, 30.f));
-    enemyJets.setFillColor(Color::Red);
+    //defining enemy jets graphics
+    Texture enemyTexture;
+    if (!enemyTexture.loadFromFile("enemy.png")) {
+        cout << "Error loading enemy.png" << endl;
+    }
+    Sprite enemyJets(enemyTexture);
 
     //will write same logic as bullets, but difference is enemy will automatically spawn after continous interval and will come from right to left
     vector<float> enemyX;
@@ -165,8 +179,11 @@ int main() {
         Jet(jet, jetSpeed, movingUp, movingDown);
         Bullets(bulletX, bulletY, bulletSpeed);
         Enemies(enemyX, enemyY, enemySpeed, enemySpawnClock, enemySpawnInterval);
+        // clear the window
+        window.clear();
 
-        window.clear(Color(15,15,30));
+        // draw background first
+        window.draw(bgSprite);
 
 
         //drawing jet
@@ -181,14 +198,15 @@ int main() {
 
         //drawing bullets
         for (int i = 0; i < bulletX.size(); i++) {
-            bullet.setPosition({bulletX[i], bulletY[i]});   // after every iteration (x, y) changes making bullet go right
-            window.draw(bullet);
+            bulletSprite.setPosition({bulletX[i], bulletY[i]});   // after every iteration (x, y) changes making bullet go right
+            window.draw(bulletSprite);
             // bullet goes right and vanishes at the end of screen, if it isn't collided with anything
         }
 
         window.display();
 
     }
+    
 
     return 0;
 }
