@@ -1,59 +1,175 @@
 
 #include<SFML/Graphics.hpp>
+#include<vector>
+
+using namespace std;
+using namespace sf;
 
 int main() {
 
-    // building our jet and window
-    sf::RenderWindow window(sf::VideoMode({800, 600}), "Fighter Jet");
-    window.setFramerateLimit(60);           // 60 frame limit ensures the game runs at a smooth and predictable speed on any computer, otherwise the game might crash on low-processing pcs
+    //building our jet and window
+    RenderWindow window(VideoMode({800, 600}), "Fighter Jet");
+    window.setFramerateLimit(60);           //60 frame limit ensures the game runs at a smooth and predictable speed on any computer, otherwise the game might crash on low-processing pcs
 
-    sf::RectangleShape jet(sf::Vector2f(60.f, 30.f));
-    jet.setFillColor(sf::Color::Cyan);
+    //defining jet
+    RectangleShape jet(Vector2f(60.f, 30.f));
+    jet.setFillColor(Color::Cyan);
     jet.setPosition({100.f, 285.f});
-
     float jetSpeed = 6.f;
 
-    bool movingUp = false, movingDown = false;    //movement flags, they will turn true if keys are pressed
+    //defining bullet
+    RectangleShape bullet(Vector2f(12.f, 4.f));
+    bullet.setFillColor(Color::Yellow);
+
+    //bullets being fired by the plane
+    vector<float> bulletX;
+    vector<float> bulletY;
+    float bulletSpeed = 10.f;
+    /*
+    a vector that stores X coordinates of active bullet being fired and Y coordinates of bullets in parallel vector
+    bulletY stores the coordinates matching each that of bulletX
+    */
+
+    //defining enemy jets
+    RectangleShape enemyJets(Vector2f(60.f, 30.f));
+    enemyJets.setFillColor(Color::Red);
+
+    //will write same logic as bullets, but difference is enemy will automatically spawn after continous interval and will come from right to left
+    vector<float> enemyX;
+    vector<float> enemyY;
+    float enemySpeed = 6.f;
+
+    Clock enemySpawnRate;
+    float enemySpawnInterval = 1.5f;   // enemy spawn rate (spawns a new enemy after every 1.5 sec)
+
+
+    bool movingUp = false, movingDown = false;    
+    //movement flags, they will turn true if keys are pressed
 
     while (window.isOpen()) {
 
-        while (const std::optional event = window.pollEvent()) {
-            if (event->is<sf::Event::Closed>()) 
-                window.close();
+        while (const optional event = window.pollEvent()) {
+            if (event->is<Event::Closed>()) 
+                window.close();            
 
-            // adding functionality to jet to move up and down
+            //adding functionality to jet to move up and down
         
-            if (const auto* keyPressed = event->getIf<sf::Event::KeyPressed>()) {
+            if (const auto* keyPressed = event->getIf<Event::KeyPressed>()) {
 
-                // when the desired up-down keys are pressed they will turn the two flags true
-                if (keyPressed->code == sf::Keyboard::Key::Up) movingUp = true;
-                if (keyPressed->code == sf::Keyboard::Key::Down) movingDown = true;
+                //when the desired up-down keys are pressed they will turn the two flags true
+                if (keyPressed->code == Keyboard::Key::Up) movingUp = true;
+                if (keyPressed->code == Keyboard::Key::Down) movingDown = true;
+
+                //adding functionality to jet to fire bullets
+                if (keyPressed->code == Keyboard::Key::Space) {
+                    Vector2f pos = jet.getPosition();
+                    bulletX.push_back(pos.x + 60.f);
+                    bulletY.push_back(pos.y + 13.f);
+                }
+                /*
+                it basically grabs the position of jet in XY plane (from where the bullet is to be fired),
+                (pos.x is how far across the screen it is, and pos.y is how far down it is), it will spawn the bullet at exact that point
+                push_back function of the vector,
+                shortly: where ever the jet is (either moving or static), the bullet will be fired from exact that point, as it has stored the current position of jet
+                it pushes that position in your vector
+                */
+
+            }
+
+            if (const auto* keyReleased = event->getIf<Event::KeyReleased>()) {
+
+                //when the desired up-down keys are released from pressed state, the two flags will turn flase again
+                if (keyReleased->code == Keyboard::Key::Up) movingUp = false;
+                if (keyReleased->code == Keyboard::Key::Down) movingDown = false;
             
             }
 
-            if (const auto* keyReleased = event->getIf<sf::Event::KeyReleased>()) {
-
-                // when the desired up-down keys are released from pressed state, the two flags will turn flase again
-                if (keyReleased->code == sf::Keyboard::Key::Up) movingUp = false;
-                if (keyReleased->code == sf::Keyboard::Key::Down) movingDown = false;
-            
-            }
         }
 
-        // the actual up-down movement depending the current state of two flags: if true (when keys are pressed), the up/down movement takes place. if false (when keys are released), the movement is finished
+        //the actual up-down movement depending the current state of two flags: if true (when keys are pressed), the up/down movement takes place. if false (when keys are released), the movement is finished
 
-        if (movingUp)
-            jet.move({0.f, -jetSpeed});
-        if (movingDown)
-            jet.move({0.f, jetSpeed});
-
+        if (movingUp) jet.move({0.f, -jetSpeed});
+        if (movingDown) jet.move({0.f, jetSpeed});
         /*
-        x-coordinate here is zero, but we don't want horizontal(left-right) movement, we put jetSpeed and -jetSpeed for up-down movement in y-axis
+        x-coordinate here is zero, but we don't want horizontal(left-right) movement,
+        we put jetSpeed and -jetSpeed for up-down movement in y-axis
         */
-        
-        window.clear(sf::Color(15,15,30));
+
+
+        //to make the jet not exceed the upper and lower boundary of the window
+        Vector2f currentPosition = jet.getPosition();
+
+        if (currentPosition.y < 0.f) jet.setPosition({currentPosition.x, 0.f});    //stops at the top
+        if (currentPosition.y > 570.f) jet.setPosition({currentPosition.x, 570.f});    //stops at the bottom
+
+
+        for (int i = 0; i < bulletX.size();){ 
+            bulletX[i] += bulletSpeed; //moves the bullet to right by 10.f
+
+
+            //erases if the bullet goes off screen (crosses 800.f pixels)
+            if (bulletX[i] > 800.f) {
+                bulletX.erase(bulletX.begin() + i);
+                bulletY.erase(bulletY.begin() + i);
+                //i won't be incremented so the next bullet is safely shifted to the same index of the vector
+
+            } else i++; //move to next bullet if we didn't erase this one
+        }
+
+
+        //respawning enemies after time interval
+        if (enemySpawnRate.getElapsedTime().asSeconds() >= enemySpawnInterval) {
+            enemySpawnRate.restart();
+
+            //spawns an enemy on the right side at random Y height
+            float randomSpawnPlaceOnRight = static_cast<float>(rand() % 550);
+
+            /*
+            rand() generates a large random integer, % 550 limits that random number so that the height always remains between
+            0-549 ensuring enemy to spawn anywhere randomly on the right side of window, static_cast is for typecasting as
+            rand() outputs an integer while enemyY vector expects a float
+            */
+
+            enemyX.push_back(800.f);
+            enemyY.push_back(randomSpawnPlaceOnRight);
+        }
+
+        for (int i = 0; i < enemyX.size();) {
+            enemyX[i] -= enemySpeed;    //moves the enemy to the left
+
+
+            //if enemy touches the left side of the screen, to erase it:
+            if (enemyX[i] < -50.f) {
+                /*
+                why -50.f rather than 0?
+                because, by giving -50 ensures the enemy to completely slide off-screen and to get out of sight,
+                0 just vanishes the enemy when it just touch the left side of the screen.
+                */
+
+                enemyX.erase(enemyX.begin() + i);
+                enemyY.erase(enemyY.begin() + i);
+            } else i++;
+
+
+        }
+
+        window.clear(Color(15,15,30));
 
         window.draw(jet);
+
+        //drawing enemies
+        for (int i = 0; i < enemyX.size(); i++) {
+            enemyJets.setPosition({enemyX[i], enemyY[i]});    //will make the enemy move from right to left
+            window.draw(enemyJets);
+        }
+
+
+        //drawing bullets
+        for (int i = 0; i < bulletX.size(); i++) {
+            bullet.setPosition({bulletX[i], bulletY[i]});   // after every iteration (x, y) changes making bullet go right
+            window.draw(bullet);
+            // bullet goes right and vanishes at the end of screen, if it isn't collided with anything
+        }
 
         window.display();
 
