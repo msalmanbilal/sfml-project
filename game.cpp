@@ -1,3 +1,4 @@
+
 #include<SFML/Graphics.hpp>
 #include<vector>
 #include<iostream>
@@ -107,6 +108,10 @@ int main() {
         cout << "Error loading bullet.png!" << endl;
     }
     Sprite bulletSprite(bulletTexture);
+
+    /*
+    if the image fails to load, a message is seen on terminal
+    */
 
     //bullets being fired by the plane
     vector<float> bulletX;
