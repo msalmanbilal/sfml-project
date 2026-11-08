@@ -84,6 +84,41 @@ void Enemies(vector<float>& enemyX, vector<float>& enemyY, float enemySpeed, Clo
 
 }
 
+//when a bullet hits an enemy plane, both are supposed to be erased
+void Collision(vector<float>& bulletX, vector<float>& bulletY, vector<float>& enemyX, vector<float>& enemyY) {
+    for (int i = 0; i < bulletX.size(); i++) {
+        float bulletWidth = 12.f, bulletHeight = 4.f;
+        bool bulletHit = false;
+
+        for (int j = 0; j < enemyX.size();) {
+            float enemyWidth = 40.f, enemyHeight = 30.f;
+
+            if (bulletX[i] + bulletWidth > enemyX[j] &&  enemyX[j] + enemyWidth > bulletX[i] &&
+            bulletY[i] + bulletHeight > enemyY[j] && enemyY[j] + enemyHeight > bulletY[i]) {
+                /*
+                they will collide when:
+                right edge of bullet > left edge of enemy (bulletX[i] + bulletWidth > enemyX[j]) and
+                right edge of enemy > left edge of bullet (enemyX[j] + enemyWidth > bulletX[i])
+                for both X and Y-axis, when the two overlap
+                */
+                enemyX.erase(enemyX.begin() + j);
+                enemyY.erase(enemyY.begin() + j);
+
+                bulletHit = true;
+                break;
+            } else j++;
+            //if the bullets doesn't hit enemy, we safely increment j index in vector to check the next enemy in vector
+        }
+
+        if (bulletHit) {
+            bulletX.erase(bulletX.begin() + i);
+            bulletY.erase(bulletY.begin() + i);
+            i--;
+            //if the bullet hits, the index i erases from the vector
+        }
+    }
+}
+
 
 
 int main() {
@@ -189,6 +224,9 @@ int main() {
         Jet(jet, jetSpeed, movingUp, movingDown);
         Bullets(bulletX, bulletY, bulletSpeed);
         Enemies(enemyX, enemyY, enemySpeed, enemySpawnClock, enemySpawnInterval);
+        Collision(bulletX, bulletY, enemyX, enemyY);
+
+
         // clear the window
         window.clear();
 
