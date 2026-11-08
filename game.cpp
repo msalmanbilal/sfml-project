@@ -93,8 +93,8 @@ void Collision(vector<float>& bulletX, vector<float>& bulletY, vector<float>& en
         for (int j = 0; j < enemyX.size();) {
             float enemyWidth = 40.f, enemyHeight = 30.f;
 
-            if (bulletX[i] + bulletWidth > enemyX[j] &&  enemyX[j] + enemyWidth > bulletX[i] &&
-            bulletY[i] + bulletHeight > enemyY[j] && enemyY[j] + enemyHeight > bulletY[i]) {
+            if (bulletX[i] + bulletWidth >= enemyX[j] &&  enemyX[j] + enemyWidth >= bulletX[i] &&
+            bulletY[i] + bulletHeight >= enemyY[j] && enemyY[j] + enemyHeight >= bulletY[i]) {
                 /*
                 they will collide when:
                 right edge of bullet > left edge of enemy (bulletX[i] + bulletWidth > enemyX[j]) and
@@ -126,6 +126,72 @@ int main() {
     //building our jet and window
     RenderWindow window(VideoMode({800, 600}), "Fighter Jet");
     window.setFramerateLimit(60);           //60 frame limit ensures the game runs at a smooth and predictable speed on any computer, otherwise the game might crash on low-processing pcs
+    
+    /* ------- MAIN MENU ------- */
+
+    int gameState = 0;
+    /*
+    game states: 
+    0 - main menu
+    1 - how to play instructions
+    2 - actual game
+    */
+
+    Font font;
+    if (!font.openFromFile("/System/Library/Fonts/Supplemental/Arial.ttf")) cout << "Error loading background.png!" << endl;
+
+    //main menu buttons setup
+    RectangleShape playButton(Vector2f(200.f, 50.f));
+    playButton.setPosition({300.f, 250.f});
+    playButton.setFillColor(Color::Green);
+
+    RectangleShape howToPlayButton(Vector2f(200.f, 50.f));
+    howToPlayButton.setPosition({300.f, 330.f});
+    howToPlayButton.setFillColor(Color::Blue);
+
+    RectangleShape closeButton(Vector2f(120.f, 40.f));
+    closeButton.setPosition({340.f, 480.f});
+    closeButton.setFillColor(Color::Red);
+
+    //menu text labels setup
+    Text playText(font);
+    playText.setString("PLAY");
+    playText.setCharacterSize(24);
+    playText.setFillColor(Color::White);
+    playText.setPosition({370.f, 260.f});
+
+    Text howToPlayText(font);
+    howToPlayText.setString("HOW TO PLAY");
+    howToPlayText.setCharacterSize(18);
+    howToPlayText.setFillColor(Color::White);
+    howToPlayText.setPosition({335.f, 342.f});
+
+    Text closeText(font);
+    closeText.setString("CLOSE");
+    closeText.setCharacterSize(18);
+    closeText.setFillColor(Color::White);
+    closeText.setPosition({370.f, 488.f});
+
+    //"How to play" screen instrunction text
+    Text instructionTitle(font);
+    instructionTitle.setString("GAME RULES & CONTROLS");
+    instructionTitle.setCharacterSize(22);
+    instructionTitle.setFillColor(Color::Yellow);
+    instructionTitle.setPosition({270.f, 100.f});
+
+    Text instructionBody(font);
+    instructionBody.setString(
+        "-> Use Up/Down arrows to move the jet. \n"
+        "-> Press Space Bar to fire bullets \n"
+        "-> Avoid enemy jets and obstacles \n"
+        "-> Press P to pause game \n"
+        "- Start with 3 hearts and earn +1 point per kill \n"
+        "- Heart recovery bonus triggers every 7 kills \n"
+        "- Omnidirectional power-shooter unlocks after 10 kills \n"
+    );
+    instructionBody.setCharacterSize(15);
+    instructionBody.setFillColor(Color::White);
+    instructionBody.setPosition({180.f, 150.f});
     
     // defining background
     Texture bgTexture;    //Texture loads a raw png image into our project to RAM when we run our program
@@ -187,6 +253,26 @@ int main() {
             if (event->is<Event::Closed>()) 
                 window.close();            
 
+            //mouse click handling for menu navigation
+            if (const auto* cursorPressed = event->getIf<Event::MouseButtonPressed>()) {
+                if (cursorPressed->button == Mouse::Button::Left) {
+                    Vector2i mousePos = Mouse::getPosition(window);
+                    Vector2f mousePosF(static_cast<float>(mousePos.x), static_cast<float>(mousePos.y));
+
+                    if (gameState == 0) {     //main menu state
+                        //switch to "how to play" screen
+                        if (howToPlayButton.getGlobalBounds().contains(mousePosF)) gameState = 1;
+                        //switch to actual gameplay
+                        else if (playButton.getGlobalBounds().contains(mousePosF)) gameState = 2;
+
+                    }
+                    else if (gameState == 1) {     //"how to play" state
+                        //return to main menu
+                        if (closeButton.getGlobalBounds().contains(mousePosF)) gameState = 0;
+                    }
+                }
+            }
+
             //adding functionality to jet to move up and down
         
             if (const auto* keyPressed = event->getIf<Event::KeyPressed>()) {
@@ -221,34 +307,52 @@ int main() {
 
         }
 
-        Jet(jet, jetSpeed, movingUp, movingDown);
-        Bullets(bulletX, bulletY, bulletSpeed);
-        Enemies(enemyX, enemyY, enemySpeed, enemySpawnClock, enemySpawnInterval);
-        Collision(bulletX, bulletY, enemyX, enemyY);
-
+        //actual game state
+        if (gameState == 2) {
+            Jet(jet, jetSpeed, movingUp, movingDown);
+            Bullets(bulletX, bulletY, bulletSpeed);
+            Enemies(enemyX, enemyY, enemySpeed, enemySpawnClock, enemySpawnInterval);
+            Collision(bulletX, bulletY, enemyX, enemyY);
+        }
 
         // clear the window
         window.clear();
 
-        // draw background first
-        window.draw(bgSprite);
+        /*------ rendering above states -----*/
+        if (gameState == 0) {
+            //will draw main menu buttons and text labels
+            window.draw(playButton);
+            window.draw(howToPlayButton);
+            window.draw(playText);
+            window.draw(howToPlayText);
+        } else if (gameState == 1) {
+            //will draw "how to play instructions" and close button
+            window.draw(instructionTitle);
+            window.draw(instructionBody);
+            window.draw(closeButton);
+            window.draw(closeText);
+        } else if (gameState == 2) {
+            //all the actual gameplay
 
+            //drawing background first
+            window.draw(bgSprite);
 
-        //drawing jet
-        window.draw(jet);
+            //drawing jet
+            window.draw(jet);
 
-        //drawing enemies
-        for (int i = 0; i < enemyX.size(); i++) {
-            enemyJets.setPosition({enemyX[i], enemyY[i]});    //will make the enemy move from right to left
-            window.draw(enemyJets);
-        }
+            //drawing enemies
+            for (int i = 0; i < enemyX.size(); i++) {
+                enemyJets.setPosition({enemyX[i], enemyY[i]});    //will make the enemy move from right to left
+                window.draw(enemyJets);
+            }
 
+            //drawing bullets
+            for (int i = 0; i < bulletX.size(); i++) {
+                bulletSprite.setPosition({bulletX[i], bulletY[i]});   // after every iteration (x, y) changes making bullet go right
+                window.draw(bulletSprite);
+                // bullet goes right and vanishes at the end of screen, if it isn't collided with anything
+            }
 
-        //drawing bullets
-        for (int i = 0; i < bulletX.size(); i++) {
-            bulletSprite.setPosition({bulletX[i], bulletY[i]});   // after every iteration (x, y) changes making bullet go right
-            window.draw(bulletSprite);
-            // bullet goes right and vanishes at the end of screen, if it isn't collided with anything
         }
 
         window.display();
