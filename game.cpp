@@ -139,6 +139,7 @@ int main() {
 
     Font font;
     if (!font.openFromFile("/System/Library/Fonts/Supplemental/Arial.ttf")) cout << "Error loading background.png!" << endl;
+    //sets up font style to 'Arial'
 
     //main menu buttons setup
     RectangleShape playButton(Vector2f(200.f, 50.f));
@@ -153,7 +154,7 @@ int main() {
     closeButton.setPosition({340.f, 480.f});
     closeButton.setFillColor(Color::Red);
 
-    //menu text labels setup
+    //menu text labels 
     Text playText(font);
     playText.setString("PLAY");
     playText.setCharacterSize(24);
@@ -264,6 +265,12 @@ int main() {
                         if (howToPlayButton.getGlobalBounds().contains(mousePosF)) gameState = 1;
                         //switch to actual gameplay
                         else if (playButton.getGlobalBounds().contains(mousePosF)) gameState = 2;
+
+                        /*
+                        .getGlobalBound doesn't actually make a button,
+                        it creates an invisible region exactly on the boundaries of your button,
+                        if you click somewhere in this region, the subsequent event triggers
+                        */
 
                     }
                     else if (gameState == 1) {     //"how to play" state
