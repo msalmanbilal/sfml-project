@@ -6,6 +6,10 @@
 using namespace std;
 using namespace sf;
 
+/*
+sprite is used to import a PNG image and use it as our jet instead of a rectangular shaped thing.
+*/
+
 void Jet(Sprite& jet, float jetSpeed, bool movingUp, bool movingDown){
 
     //the actual up-down movement depending the current state of two flags: if true (when keys are pressed), the up/down movement takes place. if false (when keys are released), the movement is finished
@@ -87,17 +91,18 @@ int main() {
     //building our jet and window
     RenderWindow window(VideoMode({800, 600}), "Fighter Jet");
     window.setFramerateLimit(60);           //60 frame limit ensures the game runs at a smooth and predictable speed on any computer, otherwise the game might crash on low-processing pcs
+    
     // defining background
-    Texture bgTexture;
-    if (!bgTexture.loadFromFile("background.png")) {
-        cout << "Error loading background.png!" << endl;
-    }
+    Texture bgTexture;    //Texture loads a raw png image into our project to RAM when we run our program
+    if (!bgTexture.loadFromFile("background.png")) cout << "Error loading background.png!" << endl;
+    //if image fails to load, it will cout an error message
+    
     Sprite bgSprite(bgTexture);
+
     //defining jet graphics
     Texture playerTexture;
-    if (!playerTexture.loadFromFile("player.png")) {
-        cout << "Error loading player.png!" << endl;
-    }
+    if (!playerTexture.loadFromFile("player.png")) cout << "Error loading player.png!" << endl;
+    
     Sprite jet(playerTexture);
     jet.setPosition({ 100.f,285.f });
     float jetSpeed = 6.f;
