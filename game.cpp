@@ -185,9 +185,9 @@ int main() {
         "-> Press Space Bar to fire bullets \n"
         "-> Avoid enemy jets and obstacles \n"
         "-> Press P to pause game \n"
-        "- Start with 3 hearts and earn +1 point per kill \n"
-        "- Heart recovery bonus triggers every 7 kills \n"
-        "- Omnidirectional power-shooter unlocks after 10 kills \n"
+        "-> Start with 3 hearts and earn +1 point per kill \n"
+        "-> Heart recovery bonus triggers every 7 kills \n"
+        "-> Omnidirectional power-shooter unlocks after 10 kills \n"
     );
     instructionBody.setCharacterSize(15);
     instructionBody.setFillColor(Color::White);
@@ -255,7 +255,7 @@ int main() {
 
             //mouse click handling for menu navigation
             if (const auto* cursorPressed = event->getIf<Event::MouseButtonPressed>()) {
-                if (cursorPressed->button == Mouse::Button::Left) {
+                if (cursorPressed->button == Mouse::Button::Left) {    //when left click triggers
                     Vector2i mousePos = Mouse::getPosition(window);
                     Vector2f mousePosF(static_cast<float>(mousePos.x), static_cast<float>(mousePos.y));
 
@@ -358,7 +358,6 @@ int main() {
         window.display();
 
     }
-    
 
     return 0;
 }
