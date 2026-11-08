@@ -2,6 +2,7 @@
 #include<SFML/Graphics.hpp>
 #include<vector>
 #include<iostream>
+#include<filesystem>
 
 using namespace std;
 using namespace sf;
@@ -29,15 +30,17 @@ void Jet(Sprite& jet, float jetSpeed, bool movingUp, bool movingDown){
 
 }
 
-void Bullets(vector<float>& bulletX, vector<float>& bulletY, float bulletSpeed) {
+void Bullets(vector<float>& bulletX, vector<float>& bulletY,vector<float> &bulletVelX,vector<float> &bulletVelY) {
 
     for (int i = 0; i < bulletX.size();){ 
-        bulletX[i] += bulletSpeed; //moves the bullet to right by 10.f
-
+        bulletX[i] += bulletVelX[i]; //moves the bullet to right by 10.f
+        bulletY[i] += bulletVelY[i];
         //erases if the bullet goes off screen (crosses 800.f pixels)
-        if (bulletX[i] > 800.f) {
+        if (bulletX[i] > 800.f||bulletX[i]<-50.f||bulletY[i]<-50.f||bulletY[i]>650.f) {
             bulletX.erase(bulletX.begin() + i);
             bulletY.erase(bulletY.begin() + i);
+            bulletVelX.erase(bulletVelX.begin() + i); // Must erase velocity too
+            bulletVelY.erase(bulletVelY.begin() + i);
             //i won't be incremented so the next bullet is safely shifted to the same index of the vector
 
         } else i++; //move to next bullet if we didn't erase this one
@@ -45,7 +48,7 @@ void Bullets(vector<float>& bulletX, vector<float>& bulletY, float bulletSpeed) 
 
 }
 
-void Enemies(vector<float>& enemyX, vector<float>& enemyY, float enemySpeed, Clock& spawnClock, float spawnInterval) {
+void Enemies(vector<float>& enemyX, vector<float>& enemyY, float enemySpeed, Clock& spawnClock, float spawnInterval,int& hearts) {
     
     //respawning enemies after time interval
     if (spawnClock.getElapsedTime().asSeconds() >= spawnInterval) {
@@ -78,6 +81,7 @@ void Enemies(vector<float>& enemyX, vector<float>& enemyY, float enemySpeed, Clo
 
             enemyX.erase(enemyX.begin() + i);
             enemyY.erase(enemyY.begin() + i);
+            hearts--; // Penalty : The enemy got past you , you lose a heart for this !!!
         } else i++;
 
     }
@@ -85,7 +89,7 @@ void Enemies(vector<float>& enemyX, vector<float>& enemyY, float enemySpeed, Clo
 }
 
 //when a bullet hits an enemy plane, both are supposed to be erased
-void Collision(vector<float>& bulletX, vector<float>& bulletY, vector<float>& enemyX, vector<float>& enemyY) {
+void Collision(vector<float>& bulletX, vector<float>& bulletY, vector<float>& enemyX, vector<float>& enemyY, int& score, int& killcount, int& coins, int& heartregencount, vector<float>& expX, vector<float>& expY, vector<float>& expTimer, int& hearts,vector<float> &bulletVelX,vector<float> &bulletVelY,bool&omniactive,int&omnitimer) {
     for (int i = 0; i < bulletX.size(); i++) {
         float bulletWidth = 12.f, bulletHeight = 4.f;
         bool bulletHit = false;
@@ -93,8 +97,13 @@ void Collision(vector<float>& bulletX, vector<float>& bulletY, vector<float>& en
         for (int j = 0; j < enemyX.size();) {
             float enemyWidth = 40.f, enemyHeight = 30.f;
 
-            if (bulletX[i] + bulletWidth >= enemyX[j] &&  enemyX[j] + enemyWidth >= bulletX[i] &&
-            bulletY[i] + bulletHeight >= enemyY[j] && enemyY[j] + enemyHeight >= bulletY[i]) {
+            if (bulletX[i] + bulletWidth >= enemyX[j] && enemyX[j] + enemyWidth >= bulletX[i] &&
+                bulletY[i] + bulletHeight >= enemyY[j] && enemyY[j] + enemyHeight >= bulletY[i]) {
+                // Spawing the explosion exactly where the enemy died
+                expX.push_back(enemyX[j]);
+                expY.push_back(enemyY[j]);
+                expTimer.push_back(10.f); // 10 frames (fps) which is 1/4 of 60 fps at which our game is running so the explosion will last about 0.25 second mathematically
+
                 /*
                 they will collide when:
                 right edge of bullet > left edge of enemy (bulletX[i] + bulletWidth > enemyX[j]) and
@@ -103,19 +112,60 @@ void Collision(vector<float>& bulletX, vector<float>& bulletY, vector<float>& en
                 */
                 enemyX.erase(enemyX.begin() + j);
                 enemyY.erase(enemyY.begin() + j);
+                // Reward : you killed an enemy!
+                score += 1;
+                killcount++;
+                // Heart Regeneration (Every 7 kills)
+                if (hearts < 3) {
+                    heartregencount++;
+                    if (heartregencount >= 7) {
+                        hearts++; // Regenerate a heart
+                        heartregencount = 0; // reset counter after healing 
+                    }
+                }
+                else{
+                    heartregencount = 0; // Reset the counter regardless
+                }
+                // Omni Shooter unlock Trigger 
+                // check if we hit the 10-kill milestone for coins if we do so add 100 coins to our main menu through which we can buy skins 
+
+                if (killcount >= 10) {
+                    coins += 100;
+                    omniactive = true;
+                    omnitimer = 600; // 600 frames equal 10 seconds according to the setting of our game which is capped at 60 frames per second
+                    killcount = 0; //Reset counter for the next 10 kills so it can add another 100 coins if we reach the 10 kills milestone
+
+                }
 
                 bulletHit = true;
                 break;
-            } else j++;
+            }
+            else j++;
             //if the bullets doesn't hit enemy, we safely increment j index in vector to check the next enemy in vector
         }
 
         if (bulletHit) {
             bulletX.erase(bulletX.begin() + i);
             bulletY.erase(bulletY.begin() + i);
+            bulletVelX.erase(bulletVelX.begin() + i); // Erase velocity
+            bulletVelY.erase(bulletVelY.begin() + i);
             i--;
             //if the bullet hits, the index i erases from the vector
         }
+    }
+}
+void UpdateExplosion(vector<float>& expX, vector<float>& expY, vector<float>& expTimer) {
+    for (int i = 0;i < expTimer.size();) {
+        expTimer[i] -= 1.f; // Decrease timer by 1 frame(picture)
+            if (expTimer[i] <= 0.f) {
+                //Time is up , erase the explosion from the screen
+                expX.erase(expX.begin() + i);
+                expY.erase(expY.begin() + i);
+                expTimer.erase(expTimer.begin() + i);
+            }
+            else {
+                i++;
+            }
     }
 }
 
@@ -136,10 +186,41 @@ int main() {
     1 - how to play instructions
     2 - actual game
     */
-
+    // font's path from Windows directory
     Font font;
-    if (!font.openFromFile("/System/Library/Fonts/Supplemental/Arial.ttf")) cout << "Error loading background.png!" << endl;
+    if (!font.openFromFile("C:/Windows/Fonts/arial.ttf")) {
+        cout << "Error loading background.png!" << endl;
+        cin.get();
 
+        return 1;
+    }
+    // ------Gameplay Tracking Variables------*
+    int hearts = 3;
+    int score = 0;
+    int coins = 0;
+    int killcount = 0; //track kills to award coins , every 10 kills gives the user coins in the menu
+    int heartregencount = 0; // it will regenerate the heart if it is less than 3 after 7 kills 
+    vector<float>expX;
+    vector<float>expY;
+    vector<float>expTimer; // Tracks how long the explosion stays on the screen
+    
+    //===============================================
+    //     HUD (Head up Display) Text Setup
+    //===============================================
+    //in game score text (it will show the score during the gameplay)
+    Text scoreText(font);
+    scoreText.setCharacterSize(20);
+    scoreText.setFillColor(Color::White);
+    scoreText.setPosition({ 10.f,10.f });// this will place the score on the top left corner of the game window which is 800*600
+    scoreText.setString("Score: 0");
+    
+    // Main Menu Coins Text
+    Text coinsText(font);
+    coinsText.setCharacterSize(20);
+    coinsText.setFillColor(Color::Yellow);
+    coinsText.setPosition({ 10.f,10.f }); //Top left corner of the menu
+    coinsText.setString("Coins: 0");
+   
     //main menu buttons setup
     RectangleShape playButton(Vector2f(200.f, 50.f));
     playButton.setPosition({300.f, 250.f});
@@ -195,14 +276,21 @@ int main() {
     
     // defining background
     Texture bgTexture;    //Texture loads a raw png image into our project to RAM when we run our program
-    if (!bgTexture.loadFromFile("background.png")) cout << "Error loading background.png!" << endl;
-    //if image fails to load, it will cout an error message
-    
+    if (!bgTexture.loadFromFile("background.png")) {
+        cout << "Error loading background.png!" << endl;
+        //if image fails to load, it will cout an error message
+        cin.get();
+        return 1;
+    }
     Sprite bgSprite(bgTexture);
 
     //defining jet graphics
     Texture playerTexture;
-    if (!playerTexture.loadFromFile("player.png")) cout << "Error loading player.png!" << endl;
+    if (!playerTexture.loadFromFile("player.png")) {
+        cout << "Error loading player.png!" << endl;
+        cin.get();
+        return 1;
+    }
     
     Sprite jet(playerTexture);
     jet.setPosition({ 100.f,285.f });
@@ -212,8 +300,24 @@ int main() {
     Texture bulletTexture;
     if (!bulletTexture.loadFromFile("bullet.png")) {
         cout << "Error loading bullet.png!" << endl;
+        cin.get();
+        return 1;
     }
-    Sprite bulletSprite(bulletTexture);
+        Sprite bulletSprite(bulletTexture);
+    // defining heart graphics 
+        Texture heartTexture;
+        if (!heartTexture.loadFromFile("heart.png")) {
+            cout << "Error loading heart.png!" << endl;
+        }
+        Sprite heartSprite(heartTexture);
+        // defining explosion graphics
+        Texture expTexture;
+        if (!expTexture.loadFromFile("explosion.png")) {
+            cout << "Error loading explosion.png!" << endl;
+        }
+        Sprite expSprite(expTexture);
+
+   
 
     /*
     if the image fails to load, a message is seen on terminal
@@ -223,6 +327,13 @@ int main() {
     vector<float> bulletX;
     vector<float> bulletY;
     float bulletSpeed = 10.f;
+
+    // Bullet Velocity Vectors 
+    vector<float> bulletvelX;
+    vector<float> bulletvelY;
+    // Omni shooter Variables
+    bool omniActive = false;
+    int omniTimer = 0; // we will use 300 frames (5 seconds)
     /*
     a vector that stores X coordinates of active bullet being fired and Y coordinates of bullets in parallel vector
     bulletY stores the coordinates matching each that of bulletX
@@ -284,8 +395,26 @@ int main() {
                 //adding functionality to jet to fire bullets
                 if (keyPressed->code == Keyboard::Key::Space) {
                     Vector2f pos = jet.getPosition();
+                    if (omniActive == true) {
+                        // Omni shooter fire 8 bullets in all directions 
+                        // X speeds and Y speeds for 8 directions (up , down , left , right , diagonals)
+                        float speedsX[] = { 10.f,-10.f,0.f,0.f,7.f,7.f,-7.f,-7.f };
+                        float speedsY[] = { 0.f,0.f,10.f,-10.f,7.f,-7.f,7.f,-7.f };
+                        for (int d = 0;d < 8;d++) {
+                            bulletX.push_back(pos.x + 30.f); // spawns from the center of jet
+                            bulletY.push_back(pos.y + 15.f);
+                            bulletvelX.push_back(speedsX[d]);
+                            bulletvelY.push_back(speedsY[d]);
+                        }
+                    }
+                else {
+                    // Normal FIRE : 1 bullet to the right
                     bulletX.push_back(pos.x + 60.f);
                     bulletY.push_back(pos.y + 13.f);
+                    bulletvelX.push_back(10.f); //10 speed to the right
+                    bulletvelY.push_back(0.f);  // 0 speed  up/down
+               }
+                    
                 }
                 /*
                 it basically grabs the position of jet in XY plane (from where the bullet is to be fired),
@@ -310,9 +439,41 @@ int main() {
         //actual game state
         if (gameState == 2) {
             Jet(jet, jetSpeed, movingUp, movingDown);
-            Bullets(bulletX, bulletY, bulletSpeed);
-            Enemies(enemyX, enemyY, enemySpeed, enemySpawnClock, enemySpawnInterval);
-            Collision(bulletX, bulletY, enemyX, enemyY);
+            Bullets(bulletX, bulletY, bulletvelX,bulletvelY);
+           // Pass hearts here form the function (Pass by reference)
+            Enemies(enemyX, enemyY, enemySpeed, enemySpawnClock, enemySpawnInterval,hearts);
+            // Pass the score , killcount and coins from the function (Pass by reference)
+            Collision(bulletX, bulletY, enemyX, enemyY,score,killcount,coins,heartregencount,expX,expY,expTimer,hearts,bulletvelX,bulletvelY,omniActive,omniTimer);
+            UpdateExplosion(expX, expY, expTimer);
+             // Omni Timer Countdown
+            if (omniActive == true) {
+                omniTimer--; // Count down 1 frame
+                if (omniTimer <= 0) {
+                    omniActive = false; // Turn off after 5 seconds
+                }
+             }
+            //Game Over Logic 
+            if (hearts <= 0) {
+                gameState = 0; // Send player back to Main Menu 
+                // Resest all stats for the next game
+                hearts = 3;
+                score = 0;
+                killcount = 0;
+                heartregencount = 0; // reset the new counter
+                omniActive = false; // turn off powerup on death
+                omniTimer = 0;
+                //Clear all active bullets and enemies from the screen
+                bulletX.clear();
+                bulletY.clear();
+                bulletvelX.clear();
+                bulletvelY.clear();
+                enemyX.clear();
+                enemyY.clear();
+                expX.clear(); // clear explosion of the screen
+                expY.clear();
+                expTimer.clear();
+            }
+            
         }
 
         // clear the window
@@ -332,13 +493,28 @@ int main() {
             window.draw(closeButton);
             window.draw(closeText);
         } else if (gameState == 2) {
+           
             //all the actual gameplay
 
             //drawing background first
             window.draw(bgSprite);
 
             //drawing jet
-            window.draw(jet);
+            window.draw(jet); 
+
+            // Draw score during Gameplay
+            scoreText.setString("Score: " + to_string(score));
+            window.draw(scoreText);
+
+            // Draw Hearts (Health bar)
+            // Instead of creating three different sprites for hearts we will use one for loop to get all three of them in one go
+
+            for (int i = 0;i < hearts;i++) {
+                // Places hearts in the top right corner
+                heartSprite.setPosition({ 750.f - (i * 40.f),10.f });
+                //Each heart is shifted left by (i*40.f) pixels so they don't overlap
+                window.draw(heartSprite);
+            }
 
             //drawing enemies
             for (int i = 0; i < enemyX.size(); i++) {
@@ -351,6 +527,11 @@ int main() {
                 bulletSprite.setPosition({bulletX[i], bulletY[i]});   // after every iteration (x, y) changes making bullet go right
                 window.draw(bulletSprite);
                 // bullet goes right and vanishes at the end of screen, if it isn't collided with anything
+            }
+           // drawing explosions
+            for (int i = 0;i < expX.size();i++) {
+                expSprite.setPosition({ expX[i],expY[i] });
+                window.draw(expSprite);
             }
 
         }
