@@ -190,10 +190,8 @@ int main() {
     Font font;
     if (!font.openFromFile("/System/Library/Fonts/Supplemental/Arial.ttf")) cout << "Error loading background.png!" << endl;
     //sets up font style to 'Arial'
-
-        return 1;
-    }
-    // ------Gameplay Tracking Variables------*
+    
+    // ------Gameplay Tracking Variables------
     int hearts = 3;
     int score = 0;
     int coins = 0;
@@ -302,19 +300,21 @@ int main() {
         cin.get();
         return 1;
     }
-        Sprite bulletSprite(bulletTexture);
+    Sprite bulletSprite(bulletTexture);
+
     // defining heart graphics 
-        Texture heartTexture;
-        if (!heartTexture.loadFromFile("heart.png")) {
-            cout << "Error loading heart.png!" << endl;
-        }
-        Sprite heartSprite(heartTexture);
-        // defining explosion graphics
-        Texture expTexture;
-        if (!expTexture.loadFromFile("explosion.png")) {
-            cout << "Error loading explosion.png!" << endl;
-        }
-        Sprite expSprite(expTexture);
+    Texture heartTexture;
+    if (!heartTexture.loadFromFile("heart.png")) {
+        cout << "Error loading heart.png!" << endl;
+    }
+    Sprite heartSprite(heartTexture);
+    
+    // defining explosion graphics
+    Texture expTexture;
+    if (!expTexture.loadFromFile("explosion.png")) {
+        cout << "Error loading explosion.png!" << endl;
+    }
+    Sprite expSprite(expTexture);
 
    
 
