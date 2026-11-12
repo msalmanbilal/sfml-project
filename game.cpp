@@ -11,12 +11,15 @@ using namespace sf;
 sprite is used to import a PNG image and use it as our jet instead of a rectangular shaped thing.
 */
 
-void Jet(Sprite& jet, float jetSpeed, bool movingUp, bool movingDown){
+void Jet(Sprite& jet, float jetSpeed, bool movingUp, bool movingDown, bool movingRight, bool movingLeft){
 
     //the actual up-down movement depending the current state of two flags: if true (when keys are pressed), the up/down movement takes place. if false (when keys are released), the movement is finished
 
     if (movingUp) jet.move({0.f, -jetSpeed});
     if (movingDown) jet.move({0.f, jetSpeed});
+    if (movingRight) jet.move({jetSpeed, 0.f});
+    if (movingLeft) jet.move({-jetSpeed, 0.f});
+
     /*
     x-coordinate here is zero, but we don't want horizontal(left-right) movement,
     we put jetSpeed and -jetSpeed for up-down movement in y-axis
@@ -27,6 +30,8 @@ void Jet(Sprite& jet, float jetSpeed, bool movingUp, bool movingDown){
 
     if (currentPosition.y < 0.f) jet.setPosition({currentPosition.x, 0.f});    //stops at the top
     if (currentPosition.y > 570.f) jet.setPosition({currentPosition.x, 570.f});    //stops at the bottom
+    if (currentPosition.x < 0.f) jet.setPosition({0.f, currentPosition.y});    //stops at top
+    if (currentPosition.x > 770.f) jet.setPosition({770.f, currentPosition.y});    //stops at the bottom
 
 }
 
@@ -36,7 +41,7 @@ void Bullets(vector<float>& bulletX, vector<float>& bulletY,vector<float> &bulle
         bulletX[i] += bulletVelX[i]; //moves the bullet to right by 10.f
         bulletY[i] += bulletVelY[i];
         //erases if the bullet goes off screen (crosses 800.f pixels)
-        if (bulletX[i] > 800.f||bulletX[i]<-50.f||bulletY[i]<-50.f||bulletY[i]>650.f) {
+        if (bulletX[i] > 800.f||bulletX[i] < -50.f || bulletY[i] < -50.f || bulletY[i] > 650.f) {
             bulletX.erase(bulletX.begin() + i);
             bulletY.erase(bulletY.begin() + i);
             bulletVelX.erase(bulletVelX.begin() + i); // Must erase velocity too
@@ -316,7 +321,45 @@ int main() {
     }
     Sprite expSprite(expTexture);
 
-   
+    //game over message
+    Text gameOverText(font);
+    gameOverText.setString("GAME OVER");
+    gameOverText.setCharacterSize(40);
+    gameOverText.setFillColor(Color::White);
+    gameOverText.setPosition({280.f, 100.f});
+
+    //play again button and text
+    RectangleShape playAgainButton(Vector2f(250.f, 50.f));
+    playAgainButton.setPosition({275.f, 250.f});
+    playAgainButton.setFillColor(Color::Blue);
+
+    Text playAgainText(font);
+    playAgainText.setString("PLAY AGAIN");
+    playAgainText.setCharacterSize(20);
+    playAgainText.setFillColor(Color::White);
+    playAgainText.setPosition({315.f, 262.f});
+
+    //main menu button and text
+    RectangleShape MainMenuButton(Vector2f(250.f, 50.f));
+    MainMenuButton.setPosition({275.f, 330.f});
+    MainMenuButton.setFillColor(Color::Green);
+
+    Text mainMenuText(font);
+    mainMenuText.setString("MAIN MENU");
+    mainMenuText.setCharacterSize(20);
+    mainMenuText.setFillColor(Color::White);
+    mainMenuText.setPosition({320.f, 342.f});
+
+    //end game button & text
+    RectangleShape endGameButton(Vector2f(250.f, 50.f));
+    endGameButton.setPosition({275.f, 410.f});
+    endGameButton.setFillColor(Color::Red);
+
+    Text endGameText(font);
+    endGameText.setString("END GAME");
+    endGameText.setCharacterSize(20);
+    endGameText.setFillColor(Color::White);
+    endGameText.setPosition({330.f, 422.f});
 
     /*
     if the image fails to load, a message is seen on terminal
@@ -354,7 +397,7 @@ int main() {
     float enemySpawnInterval = 1.5f;   // enemy spawn rate (spawns a new enemy after every 1.5 sec)
 
 
-    bool movingUp = false, movingDown = false;    
+    bool movingUp = false, movingDown = false, movingRight = false, movingLeft = false;
     //movement flags, they will turn true if keys are pressed
 
     while (window.isOpen()) {
@@ -386,6 +429,52 @@ int main() {
                         //return to main menu
                         if (closeButton.getGlobalBounds().contains(mousePosF)) gameState = 0;
                     }
+                    else if (gameState == 3) {
+                        if (playAgainButton.getGlobalBounds().contains(mousePosF)) {
+                            gameState = 2;  //takes back to game again
+
+                            // Resest all stats for the next game
+                            hearts = 3;
+                            score = 0;
+                            killcount = 0;
+                            heartregencount = 0; // reset the new counter
+                            omniActive = false; // turn off powerup on death
+                            omniTimer = 0;
+                            //Clear all active bullets and enemies from the screen
+                            bulletX.clear();
+                            bulletY.clear();
+                            bulletvelX.clear();
+                            bulletvelY.clear();
+                            enemyX.clear();
+                            enemyY.clear();
+                            expX.clear(); // clear explosion of the screen
+                            expY.clear();
+                            expTimer.clear();
+            
+                        } else if (MainMenuButton.getGlobalBounds().contains(mousePosF)) {
+                            gameState = 0;    // takes back to main menu
+
+                            // Resest all stats for the next game
+                            hearts = 3;
+                            score = 0;
+                            killcount = 0;
+                            heartregencount = 0; // reset the new counter
+                            omniActive = false; // turn off powerup on death
+                            omniTimer = 0;
+                            //Clear all active bullets and enemies from the screen
+                            bulletX.clear();
+                            bulletY.clear();
+                            bulletvelX.clear();
+                            bulletvelY.clear();
+                            enemyX.clear();
+                            enemyY.clear();
+                            expX.clear(); // clear explosion of the screen
+                            expY.clear();
+                            expTimer.clear();
+                        } else if (endGameButton.getGlobalBounds().contains(mousePosF)) {
+                            window.close();
+                        }
+                    }
                 }
             }
 
@@ -396,6 +485,9 @@ int main() {
                 //when the desired up-down keys are pressed they will turn the two flags true
                 if (keyPressed->code == Keyboard::Key::Up) movingUp = true;
                 if (keyPressed->code == Keyboard::Key::Down) movingDown = true;
+                if (keyPressed->code == Keyboard::Key::Right) movingRight = true;
+                if (keyPressed->code == Keyboard::Key::Left) movingLeft = true;
+
 
                 //adding functionality to jet to fire bullets
                 if (keyPressed->code == Keyboard::Key::Space) {
@@ -433,17 +525,19 @@ int main() {
 
             if (const auto* keyReleased = event->getIf<Event::KeyReleased>()) {
 
-                //when the desired up-down keys are released from pressed state, the two flags will turn flase again
+                //when the desired keys are released from pressed state, the two flags will turn flase again
                 if (keyReleased->code == Keyboard::Key::Up) movingUp = false;
                 if (keyReleased->code == Keyboard::Key::Down) movingDown = false;
-            
+                if (keyReleased->code == Keyboard::Key::Right) movingRight = false;
+                if (keyReleased->code == Keyboard::Key::Left) movingLeft = false;
+
             }
 
         }
 
         //actual game state
         if (gameState == 2) {
-            Jet(jet, jetSpeed, movingUp, movingDown);
+            Jet(jet, jetSpeed, movingUp, movingDown, movingRight, movingLeft);
             Bullets(bulletX, bulletY, bulletvelX,bulletvelY);
            // Pass hearts here form the function (Pass by reference)
             Enemies(enemyX, enemyY, enemySpeed, enemySpawnClock, enemySpawnInterval,hearts);
@@ -459,7 +553,7 @@ int main() {
              }
             //Game Over Logic 
             if (hearts <= 0) {
-                gameState = 0; // Send player back to Main Menu 
+                gameState = 3; // Send player back to Main Menu 
                 // Resest all stats for the next game
                 hearts = 3;
                 score = 0;
@@ -481,8 +575,8 @@ int main() {
             
         }
 
-        // clear the window
-        window.clear();
+        window.clear(Color::Black);
+
 
         /*------ rendering above states -----*/
         if (gameState == 0) {
@@ -491,12 +585,14 @@ int main() {
             window.draw(howToPlayButton);
             window.draw(playText);
             window.draw(howToPlayText);
+
         } else if (gameState == 1) {
             //will draw "how to play instructions" and close button
             window.draw(instructionTitle);
             window.draw(instructionBody);
             window.draw(closeButton);
             window.draw(closeText);
+
         } else if (gameState == 2) {
            
             //all the actual gameplay
@@ -539,6 +635,15 @@ int main() {
                 window.draw(expSprite);
             }
 
+        } else if (gameState == 3) {
+            //drawing end screen
+            window.draw(gameOverText);
+            window.draw(playAgainButton);
+            window.draw(playAgainText);
+            window.draw(MainMenuButton);
+            window.draw(mainMenuText);
+            window.draw(endGameButton);
+            window.draw(endGameText);
         }
 
         window.display();
