@@ -28,7 +28,7 @@ A 2D arcade jet-shooter game built in **C++** using **SFML 3** and **CMake**.
 * **Version Control:** Git & GitHub (Pull Request workflow)
 * **Concepts used:** First semester PF concepts
 
-## 🎮 How to Play
+## Progress according to proposal
 
 Added 90% of the functionalities mentioned in our proposal,
 but we will add some more ideas we have
