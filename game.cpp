@@ -193,7 +193,7 @@ int main() {
     */
     // font's path from Windows directory
     Font font;
-    if (!font.openFromFile("/System/Library/Fonts/Supplemental/Arial.ttf")) cout << "Error loading background.png!" << endl;
+    if (!font.openFromFile("C:/Windows/Fonts/arial.ttf")) cout << "Error loading background.png!" << endl;
     //sets up font style to 'Arial'
     
     // ------Gameplay Tracking Variables------

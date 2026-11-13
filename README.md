@@ -35,7 +35,7 @@ but we will add some more ideas we have
 
 ## Team & Contributions so far
 
-* **Muhammad Salman Bilal** (macOS / VS Code)
+* **[Muhammad Salman Bilal ,26L-0688]** (macOS / VS Code)
   * Setted up all the components of the game (jet, enemies, bullets shooting)
   * Made our jet move in all directions on screen, and made it shoot bullets to enemy to kill them
   * Made different game states (main menu, actual game and game over screen)
