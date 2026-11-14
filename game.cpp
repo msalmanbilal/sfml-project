@@ -7,6 +7,7 @@
 using namespace std;
 using namespace sf;
 
+
 /*
 sprite is used to import a PNG image and use it as our jet instead of a rectangular shaped thing.
 */
@@ -179,7 +180,7 @@ void UpdateExplosion(vector<float>& expX, vector<float>& expY, vector<float>& ex
 int main() {
 
     //building our jet and window
-    RenderWindow window(VideoMode({800, 600}), "Fighter Jet");
+    RenderWindow window(VideoMode({800, 600}), "Nebula Strike");
     window.setFramerateLimit(60);           //60 frame limit ensures the game runs at a smooth and predictable speed on any computer, otherwise the game might crash on low-processing pcs
     
     /* ------- MAIN MENU ------- */
@@ -209,51 +210,56 @@ int main() {
     //===============================================
     //     HUD (Head up Display) Text Setup
     //===============================================
-    //in game score text (it will show the score during the gameplay)
-    Text scoreText(font);
-    scoreText.setCharacterSize(20);
-    scoreText.setFillColor(Color::White);
-    scoreText.setPosition({ 10.f,10.f });// this will place the score on the top left corner of the game window which is 800*600
-    scoreText.setString("Score: 0");
     
-    // Main Menu Coins Text
-    Text coinsText(font);
-    coinsText.setCharacterSize(20);
-    coinsText.setFillColor(Color::Yellow);
-    coinsText.setPosition({ 10.f,10.f }); //Top left corner of the menu
-    coinsText.setString("Coins: 0");
    
+    // Coins Icon and Numeric Balance (Top left of Main menu)
+    Texture coinTexture;
+    if (!coinTexture.loadFromFile("coin.png")) {
+        cout << "Error loading the coin.png!" << endl;
+    }
+    Sprite coinSprite(coinTexture);
+    coinSprite.setScale({
+        32.f / static_cast<float>(coinTexture.getSize().x),
+    32.f / static_cast<float>(coinTexture.getSize().y)
+        });
+    coinSprite.setPosition({ 18.f,16.f });
+
+    //MAIN MENU COINS TEXT 
+    Text coinsText(font);
+    coinsText.setCharacterSize(24);
+    coinsText.setFillColor(Color(255,215,0));
+    coinsText.setOutlineColor(Color::Black);
+    coinsText.setOutlineThickness(2.f);
+    coinsText.setPosition({ 58.f,17.f });
+    coinsText.setString("0");
+    
+    // IN GAME SCORE TEXT
+    Text scoreText(font);
+    scoreText.setCharacterSize(22);
+    scoreText.setFillColor(Color::White);
+    scoreText.setOutlineColor(Color::Black);
+    scoreText.setOutlineThickness(2.f);
+    scoreText.setPosition({ 15.f,12.f });
+    scoreText.setString("Score : 0");
+    
     //main menu buttons setup
     RectangleShape playButton(Vector2f(200.f, 50.f));
-    playButton.setPosition({300.f, 250.f});
-    playButton.setFillColor(Color::Green);
+    playButton.setPosition({290.f, 230.f});
 
     RectangleShape howToPlayButton(Vector2f(200.f, 50.f));
-    howToPlayButton.setPosition({300.f, 330.f});
-    howToPlayButton.setFillColor(Color::Blue);
+    howToPlayButton.setPosition({290.f, 305.f});
 
-    RectangleShape closeButton(Vector2f(120.f, 40.f));
-    closeButton.setPosition({340.f, 480.f});
-    closeButton.setFillColor(Color::Red);
-
+    RectangleShape closeButton(Vector2f(220.f, 50.f));
+    closeButton.setPosition({290.f, 380.f});
+    closeButton.setFillColor(Color(175,35,35));
+    closeButton.setOutlineColor(Color::White);
+    closeButton.setOutlineThickness(2.f);
     //menu text labels 
-    Text playText(font);
-    playText.setString("PLAY");
-    playText.setCharacterSize(24);
-    playText.setFillColor(Color::White);
-    playText.setPosition({370.f, 260.f});
-
-    Text howToPlayText(font);
-    howToPlayText.setString("HOW TO PLAY");
-    howToPlayText.setCharacterSize(18);
-    howToPlayText.setFillColor(Color::White);
-    howToPlayText.setPosition({335.f, 342.f});
-
     Text closeText(font);
-    closeText.setString("CLOSE");
-    closeText.setCharacterSize(18);
+    closeText.setString("Exit");
+    closeText.setCharacterSize(20);
     closeText.setFillColor(Color::White);
-    closeText.setPosition({370.f, 488.f});
+    closeText.setPosition({342.f, 392.f});
 
     //"How to play" screen instrunction text
     Text instructionTitle(font);
@@ -295,8 +301,16 @@ int main() {
     }
     
     Sprite jet(playerTexture);
+    int totalPlayerframes = 6;
+    int playerFramewidth = static_cast<int>(playerTexture.getSize().x) / totalPlayerframes;
+    int playerFrameHeight = static_cast<int>(playerTexture.getSize().y);
+    int currentPLayerFrame = 0;
+    int playeranimtimer = 0;
+    if (playerFramewidth > 0 && playerFrameHeight > 0) {
+        jet.setTextureRect(IntRect({ 0,0 }, { playerFramewidth,playerFrameHeight }));
+    }
     jet.setPosition({ 100.f,285.f });
-    float jetSpeed = 6.f;
+    float jetspeed = 6.f;
 
     //defining bullet graphics
     Texture bulletTexture;
@@ -387,6 +401,15 @@ int main() {
         cout << "Error loading enemy.png" << endl;
     }
     Sprite enemyJets(enemyTexture);
+    // will create the enemy planes png as 6 frame motion image and will give the effect of a video rather than an image
+    int enemyframe = 6;
+    int enemyframewidth = static_cast<int>(enemyTexture.getSize().x) / enemyframe;
+    int enemyframeheight = static_cast<int>(enemyTexture.getSize().y);
+    int currentenemyframe = 0;
+    int enemyanimtimer = 0;
+    if (enemyframewidth > 0 && enemyframeheight > 0) {
+        enemyJets.setTextureRect(IntRect({ 0,0 }, { enemyframewidth,enemyframeheight }));
+    }
 
     //will write same logic as bullets, but difference is enemy will automatically spawn after continous interval and will come from right to left
     vector<float> enemyX;
@@ -399,6 +422,35 @@ int main() {
 
     bool movingUp = false, movingDown = false, movingRight = false, movingLeft = false;
     //movement flags, they will turn true if keys are pressed
+    
+
+    // ========================================================
+    //                Main Menu SetUP
+    // =======================================================
+    Texture menuTexture;
+    if (!menuTexture.loadFromFile("menu.jpg")) {
+        cout << "Error loading menu.jpg!"<< endl;
+    }
+    Sprite menuSprite(menuTexture);
+    // Scale the full single-frame image to fit the 800x600 window
+    if (menuTexture.getSize().x > 0 && menuTexture.getSize().y > 0) {
+        menuSprite.setScale({
+            800.f / static_cast<float>(menuTexture.getSize().x),
+            600.f / static_cast<float>(menuTexture.getSize().y)
+            });
+    }
+    
+    // invisible clikc hit boxes
+    playButton.setSize({ 220.f, 42.f });
+    playButton.setPosition({ 290.f, 412.f });
+
+    howToPlayButton.setSize({ 220.f, 42.f });
+    howToPlayButton.setPosition({ 290.f, 470.f });
+
+    closeButton.setSize({ 290.f, 42.f });
+    closeButton.setPosition({ 290.f, 528.f });
+    // keep close text aligned with close button
+    closeText.setPosition({ 382.f, 462.f });
 
     while (window.isOpen()) {
 
@@ -413,16 +465,15 @@ int main() {
                     Vector2f mousePosF(static_cast<float>(mousePos.x), static_cast<float>(mousePos.y));
 
                     if (gameState == 0) {     //main menu state
+
                         //switch to "how to play" screen
                         if (howToPlayButton.getGlobalBounds().contains(mousePosF)) gameState = 1;
                         //switch to actual gameplay
                         else if (playButton.getGlobalBounds().contains(mousePosF)) gameState = 2;
-
-                        /*
-                        .getGlobalBound doesn't actually make a button,
-                        it creates an invisible region exactly on the boundaries of your button,
-                        if you click somewhere in this region, the subsequent event triggers
-                        */
+                        // close the game window
+                        else if (closeButton.getGlobalBounds().contains(mousePosF)) window.close();
+                        
+                        
 
                     }
                     else if (gameState == 1) {     //"how to play" state
@@ -537,7 +588,26 @@ int main() {
 
         //actual game state
         if (gameState == 2) {
-            Jet(jet, jetSpeed, movingUp, movingDown, movingRight, movingLeft);
+            playeranimtimer++;
+            if (playeranimtimer >= 5) {
+                playeranimtimer = 0;
+                currentPLayerFrame++;
+                if (currentPLayerFrame >= totalPlayerframes) {
+                    currentPLayerFrame = 0;
+                }
+                jet.setTextureRect(IntRect({ currentPLayerFrame * playerFramewidth,0 }, { playerFramewidth,playerFrameHeight }));
+            }
+            enemyanimtimer++;
+            if (enemyanimtimer >= 5) {
+                enemyanimtimer = 0;
+                currentenemyframe++;
+                if (currentenemyframe >= enemyframe) {
+                    currentenemyframe = 0;
+                }
+                enemyJets.setTextureRect(IntRect({ currentenemyframe * enemyframewidth,0 }, { enemyframewidth,enemyframeheight }));
+            }
+
+            Jet(jet, jetspeed, movingUp, movingDown, movingRight, movingLeft);
             Bullets(bulletX, bulletY, bulletvelX,bulletvelY);
            // Pass hearts here form the function (Pass by reference)
             Enemies(enemyX, enemyY, enemySpeed, enemySpawnClock, enemySpawnInterval,hearts);
@@ -554,6 +624,9 @@ int main() {
             //Game Over Logic 
             if (hearts <= 0) {
                 gameState = 3; // Send player back to Main Menu 
+                // Capture the final score before resetting it to 0!
+                gameOverText.setString("GAME OVER\nFinal SCORE: " + to_string(score));
+
                 // Resest all stats for the next game
                 hearts = 3;
                 score = 0;
@@ -580,11 +653,12 @@ int main() {
 
         /*------ rendering above states -----*/
         if (gameState == 0) {
+            window.draw(menuSprite);
             //will draw main menu buttons and text labels
-            window.draw(playButton);
-            window.draw(howToPlayButton);
-            window.draw(playText);
-            window.draw(howToPlayText);
+            window.draw(coinSprite);
+            //draw coins in top left corner of the main menu
+            coinsText.setString(to_string(coins));
+            window.draw(coinsText);
 
         } else if (gameState == 1) {
             //will draw "how to play instructions" and close button
