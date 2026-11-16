@@ -95,7 +95,28 @@ void Enemies(vector<float>& enemyX, vector<float>& enemyY, float enemySpeed, Clo
 }
 
 //when a bullet hits an enemy plane, both are supposed to be erased
-void Collision(vector<float>& bulletX, vector<float>& bulletY, vector<float>& enemyX, vector<float>& enemyY, int& score, int& killcount, int& coins, int& heartregencount, vector<float>& expX, vector<float>& expY, vector<float>& expTimer, int& hearts,vector<float> &bulletVelX,vector<float> &bulletVelY,bool&omniactive,int&omnitimer) {
+void Collision(vector<float>& bulletX, vector<float>& bulletY, vector<float>& enemyX, vector<float>& enemyY, int& score, int& killcount, int& coins, int& heartregencount, vector<float>& expX, vector<float>& expY, vector<float>& expTimer,
+    int& hearts, vector<float> &bulletVelX, vector<float> &bulletVelY, bool&omniactive, int&omnitimer, float playerX, float playerY, float playerWidth, float playerHeight) {
+    
+    for (int k = 0; k < enemyX.size();) {
+        float enemyWidth = 40.f, enemyHeight = 30.f;
+
+        //shortly: if player jet hits with enemy jet, it will erase enemy and 1 heart loses
+        if (playerX + playerWidth >= enemyX[k] && enemyX[k] + enemyWidth >= playerX &&
+            playerY + playerHeight >= enemyY[k] && enemyY[k] + enemyHeight >= playerY) {
+
+            hearts--;   //lose of heart on collision
+
+            expX.push_back(enemyX[k]);
+            expY.push_back(enemyY[k]);
+            expTimer.push_back(10.f);
+
+            enemyX.erase(enemyX.begin() + k);
+            enemyY.erase(enemyY.begin() + k);
+        } else k++;  //if no collision is detected, we safely increment k index in vector to check the next enemy in vector
+
+    }
+
     for (int i = 0; i < bulletX.size(); i++) {
         float bulletWidth = 12.f, bulletHeight = 4.f;
         bool bulletHit = false;
@@ -129,9 +150,8 @@ void Collision(vector<float>& bulletX, vector<float>& bulletY, vector<float>& en
                         heartregencount = 0; // reset counter after healing 
                     }
                 }
-                else{
-                    heartregencount = 0; // Reset the counter regardless
-                }
+                else heartregencount = 0; // Reset the counter regardless
+                
                 // Omni Shooter unlock Trigger 
                 // check if we hit the 10-kill milestone for coins if we do so add 100 coins to our main menu through which we can buy skins 
 
@@ -194,7 +214,7 @@ int main() {
     */
     // font's path from Windows directory
     Font font;
-    if (!font.openFromFile("C:/Windows/Fonts/arial.ttf")) cout << "Error loading background.png!" << endl;
+    if (!font.openFromFile("/System/Library/Fonts/Supplemental/Arial.ttf")) cout << "Error loading text font!" << endl;
     //sets up font style to 'Arial'
     
     // ------Gameplay Tracking Variables------
@@ -612,7 +632,7 @@ int main() {
            // Pass hearts here form the function (Pass by reference)
             Enemies(enemyX, enemyY, enemySpeed, enemySpawnClock, enemySpawnInterval,hearts);
             // Pass the score , killcount and coins from the function (Pass by reference)
-            Collision(bulletX, bulletY, enemyX, enemyY,score,killcount,coins,heartregencount,expX,expY,expTimer,hearts,bulletvelX,bulletvelY,omniActive,omniTimer);
+            Collision(bulletX, bulletY, enemyX, enemyY, score, killcount, coins, heartregencount, expX, expY, expTimer, hearts, bulletvelX, bulletvelY, omniActive, omniTimer, jet.getPosition().x, jet.getPosition().y, 40.f, 40.f);
             UpdateExplosion(expX, expY, expTimer);
              // Omni Timer Countdown
             if (omniActive == true) {
