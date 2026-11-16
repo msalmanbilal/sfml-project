@@ -1,5 +1,6 @@
 
 #include<SFML/Graphics.hpp>
+#include<SFML/Audio.hpp>
 #include<vector>
 #include<iostream>
 #include<filesystem>
@@ -214,7 +215,7 @@ int main() {
     */
     // font's path from Windows directory
     Font font;
-    if (!font.openFromFile("/System/Library/Fonts/Supplemental/Arial.ttf")) cout << "Error loading text font!" << endl;
+    if (!font.openFromFile("C:/Windows/Fonts/arial.ttf")) cout << "Error loading text font!" << endl;
     //sets up font style to 'Arial'
     
     // ------Gameplay Tracking Variables------
@@ -302,15 +303,32 @@ int main() {
     instructionBody.setFillColor(Color::White);
     instructionBody.setPosition({180.f, 150.f});
     
-    // defining background
-    Texture bgTexture;    //Texture loads a raw png image into our project to RAM when we run our program
-    if (!bgTexture.loadFromFile("background.png")) {
-        cout << "Error loading background.png!" << endl;
-        //if image fails to load, it will cout an error message
+    // defining 6-segment scrolling background
+    Texture bgTexture;
+    bool bgLoaded = bgTexture.loadFromFile("background.jpg");
+    if (!bgLoaded) bgLoaded = bgTexture.loadFromFile("background.jpg");
+    if (!bgLoaded) bgLoaded = bgTexture.loadFromFile("background.jpeg");
+    if (!bgLoaded) {
+        cout << "Error loading background image!" << endl;
         cin.get();
         return 1;
     }
+    bgTexture.setRepeated(true); // Allows seamless wrap-around past the 6th segment
+
     Sprite bgSprite(bgTexture);
+    int bgTotalSegments = 6;
+    int bgSegmentWidth = static_cast<int>(bgTexture.getSize().x) / bgTotalSegments;
+    int bgHeight = static_cast<int>(bgTexture.getSize().y);
+    float bgScrollX = 0.f;
+    float bgScrollSpeed = 2.5f;
+
+    if (bgSegmentWidth > 0 && bgHeight > 0) {
+        bgSprite.setTextureRect(IntRect({ 0, 0 }, { bgSegmentWidth, bgHeight }));
+        bgSprite.setScale({
+            800.f / static_cast<float>(bgSegmentWidth),
+            600.f / static_cast<float>(bgHeight)
+            });
+    }
 
     //defining jet graphics
     Texture playerTexture;
@@ -355,45 +373,41 @@ int main() {
     }
     Sprite expSprite(expTexture);
 
-    //game over message
-    Text gameOverText(font);
-    gameOverText.setString("GAME OVER");
-    gameOverText.setCharacterSize(40);
-    gameOverText.setFillColor(Color::White);
-    gameOverText.setPosition({280.f, 100.f});
+    //==========================================
+    //         Game over screen
+    //==========================================
+    Texture gameOverTexture;
+    bool gameoverloaded = gameOverTexture.loadFromFile("gameover.jpg");
+    if (!gameoverloaded) gameoverloaded = gameOverTexture.loadFromFile("gameover.jpg");
+    if (!gameoverloaded)gameoverloaded = gameOverTexture.loadFromFile("gameover.png");
+    if (!gameoverloaded) {
+        cout << "Error : Loading the gameover image!" << endl;
+    }
+    Sprite gameoversprite(gameOverTexture);
+    if (gameoverloaded && gameOverTexture.getSize().x > 0 && gameOverTexture.getSize().y > 0) {
+        gameoversprite.setScale({
+            800.f / static_cast<float>(gameOverTexture.getSize().x),
+            600.f / static_cast<float>(gameOverTexture.getSize().y)
+            });
+    }
+    // Live Final Score readout (center of my end screen image file)
+    Text gameovertext(font);
+    gameovertext.setString("FINAL SCORE: 0");
+    gameovertext.setCharacterSize(30);
+    gameovertext.setFillColor(Color(255, 195, 75));
+    gameovertext.setOutlineColor(Color::Black);
+    gameovertext.setOutlineThickness(2.f);
+    gameovertext.setPosition({ 275.f,162.f });
 
-    //play again button and text
-    RectangleShape playAgainButton(Vector2f(250.f, 50.f));
-    playAgainButton.setPosition({275.f, 250.f});
-    playAgainButton.setFillColor(Color::Blue);
+    // Invisible click hitboxes 
+    RectangleShape playagainbutton(Vector2f(245.f, 44.f));
+    playagainbutton.setPosition({ 278.f,400.f });
+    
+    RectangleShape mainmenubutton(Vector2f(230.f, 44.f));
+    mainmenubutton.setPosition({ 278.f,463.f });
 
-    Text playAgainText(font);
-    playAgainText.setString("PLAY AGAIN");
-    playAgainText.setCharacterSize(20);
-    playAgainText.setFillColor(Color::White);
-    playAgainText.setPosition({315.f, 262.f});
-
-    //main menu button and text
-    RectangleShape MainMenuButton(Vector2f(250.f, 50.f));
-    MainMenuButton.setPosition({275.f, 330.f});
-    MainMenuButton.setFillColor(Color::Green);
-
-    Text mainMenuText(font);
-    mainMenuText.setString("MAIN MENU");
-    mainMenuText.setCharacterSize(20);
-    mainMenuText.setFillColor(Color::White);
-    mainMenuText.setPosition({320.f, 342.f});
-
-    //end game button & text
-    RectangleShape endGameButton(Vector2f(250.f, 50.f));
-    endGameButton.setPosition({275.f, 410.f});
-    endGameButton.setFillColor(Color::Red);
-
-    Text endGameText(font);
-    endGameText.setString("END GAME");
-    endGameText.setCharacterSize(20);
-    endGameText.setFillColor(Color::White);
-    endGameText.setPosition({330.f, 422.f});
+    RectangleShape endgamebutton(Vector2f(230.f, 44.f));
+    endgamebutton.setPosition({ 278.f,526.f });
 
     /*
     if the image fails to load, a message is seen on terminal
@@ -446,7 +460,7 @@ int main() {
 
     // ========================================================
     //                Main Menu SetUP
-    // =======================================================
+    // ========================================================
     Texture menuTexture;
     if (!menuTexture.loadFromFile("menu.jpg")) {
         cout << "Error loading menu.jpg!"<< endl;
@@ -472,6 +486,32 @@ int main() {
     // keep close text aligned with close button
     closeText.setPosition({ 382.f, 462.f });
 
+    //============================================
+    //                Main Menu Background music
+    //=============================================
+    Music menumusic;
+    if (!menumusic.openFromFile("menu_music.ogg")) {
+        cout << "Error loading menu_music.ogg!" << endl;
+    }
+    menumusic.setLooping(true); // (Loops continously means if the audio ends it restarts it giving it an effect that it never ended)
+    menumusic.setVolume(50.f); // sets the volume of the main menu music
+    menumusic.play(); // plays the music
+
+    //============================================
+    //            Game Over Background Music
+    //============================================
+    Music gameovermusic;
+    if (!gameovermusic.openFromFile("menu_music.ogg")) {
+        cout << "Error loading menu_music.ogg!" << endl;
+    }
+    gameovermusic.setLooping(true);
+    gameovermusic.setVolume(50.f);
+
+
+
+
+
+
     while (window.isOpen()) {
 
         while (const optional event = window.pollEvent()) {
@@ -489,7 +529,10 @@ int main() {
                         //switch to "how to play" screen
                         if (howToPlayButton.getGlobalBounds().contains(mousePosF)) gameState = 1;
                         //switch to actual gameplay
-                        else if (playButton.getGlobalBounds().contains(mousePosF)) gameState = 2;
+                        else if (playButton.getGlobalBounds().contains(mousePosF)) {
+                            menumusic.stop();
+                            gameState = 2;
+                        }
                         // close the game window
                         else if (closeButton.getGlobalBounds().contains(mousePosF)) window.close();
                         
@@ -501,7 +544,7 @@ int main() {
                         if (closeButton.getGlobalBounds().contains(mousePosF)) gameState = 0;
                     }
                     else if (gameState == 3) {
-                        if (playAgainButton.getGlobalBounds().contains(mousePosF)) {
+                        if (playagainbutton.getGlobalBounds().contains(mousePosF)) {
                             gameState = 2;  //takes back to game again
 
                             // Resest all stats for the next game
@@ -522,8 +565,10 @@ int main() {
                             expY.clear();
                             expTimer.clear();
             
-                        } else if (MainMenuButton.getGlobalBounds().contains(mousePosF)) {
+                        } else if (mainmenubutton.getGlobalBounds().contains(mousePosF)) {
                             gameState = 0;    // takes back to main menu
+                            menumusic.play();// starts the music again when goes to main menu
+                        
 
                             // Resest all stats for the next game
                             hearts = 3;
@@ -542,7 +587,7 @@ int main() {
                             expX.clear(); // clear explosion of the screen
                             expY.clear();
                             expTimer.clear();
-                        } else if (endGameButton.getGlobalBounds().contains(mousePosF)) {
+                        } else if (endgamebutton.getGlobalBounds().contains(mousePosF)) {
                             window.close();
                         }
                     }
@@ -626,11 +671,17 @@ int main() {
                 }
                 enemyJets.setTextureRect(IntRect({ currentenemyframe * enemyframewidth,0 }, { enemyframewidth,enemyframeheight }));
             }
+            // Scroll smoothly through the 6 background segments
+            bgScrollX += bgScrollSpeed;
+            if (bgScrollX >= static_cast<float>(bgTexture.getSize().x)) {
+                bgScrollX -= static_cast<float>(bgTexture.getSize().x);
+            }
+            bgSprite.setTextureRect(IntRect({ static_cast<int>(bgScrollX),0},{bgSegmentWidth,bgHeight}));
 
-            Jet(jet, jetspeed, movingUp, movingDown, movingRight, movingLeft);
-            Bullets(bulletX, bulletY, bulletvelX,bulletvelY);
+            Jet(jet,jetspeed,movingUp,movingDown,movingRight,movingLeft);
+            Bullets(bulletX,bulletY,bulletvelX,bulletvelY);
            // Pass hearts here form the function (Pass by reference)
-            Enemies(enemyX, enemyY, enemySpeed, enemySpawnClock, enemySpawnInterval,hearts);
+            Enemies(enemyX,enemyY, enemySpeed, enemySpawnClock, enemySpawnInterval,hearts);
             // Pass the score , killcount and coins from the function (Pass by reference)
             Collision(bulletX, bulletY, enemyX, enemyY, score, killcount, coins, heartregencount, expX, expY, expTimer, hearts, bulletvelX, bulletvelY, omniActive, omniTimer, jet.getPosition().x, jet.getPosition().y, 40.f, 40.f);
             UpdateExplosion(expX, expY, expTimer);
@@ -645,7 +696,7 @@ int main() {
             if (hearts <= 0) {
                 gameState = 3; // Send player back to Main Menu 
                 // Capture the final score before resetting it to 0!
-                gameOverText.setString("GAME OVER\nFinal SCORE: " + to_string(score));
+                gameovertext.setString("Final SCORE: " + to_string(score));
 
                 // Resest all stats for the next game
                 hearts = 3;
@@ -731,18 +782,13 @@ int main() {
 
         } else if (gameState == 3) {
             //drawing end screen
-            window.draw(gameOverText);
-            window.draw(playAgainButton);
-            window.draw(playAgainText);
-            window.draw(MainMenuButton);
-            window.draw(mainMenuText);
-            window.draw(endGameButton);
-            window.draw(endGameText);
+            window.draw(gameoversprite);
+            window.draw(gameovertext);
         }
 
         window.display();
 
     }
-
+    menumusic.stop();
     return 0;
 }
