@@ -13,4 +13,4 @@ find_package(SFML 3 COMPONENTS Graphics Window System Audio Network REQUIRED)
 add_executable(sfml-project game.cpp)
 
 # Link SFML libraries
-target_link_libraries(sfml-project PRIVATE SFML::Graphics SFML::Window SFML::System SFML::Audio SFML::Network) 
+target_link_libraries(sfml-project PRIVATE SFML::Graphics SFML::Window SFML::System SFML::Audio SFML::Network)

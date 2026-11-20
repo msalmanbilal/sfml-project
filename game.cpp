@@ -215,8 +215,13 @@ int main() {
     */
     // font's path from Windows directory
     Font font;
-    if (!font.openFromFile("C:/Windows/Fonts/arial.ttf")) cout << "Error loading text font!" << endl;
     //sets up font style to 'Arial'
+    int fontLoad = font.openFromFile("/System/Library/Fonts/Supplemental/Arial.ttf") || font.openFromFile("C:/Windows/Fonts/arial.ttf");
+    /*
+    since there is a clash between OS of the contributors so we added this || sign, so we don't have to update the file path everytime
+    */
+
+    if (!fontLoad) cout << "Error loading text font!" << endl;
     
     // ------Gameplay Tracking Variables------
     int hearts = 3;
@@ -307,7 +312,7 @@ int main() {
     Texture bgTexture;
     bool bgLoaded = bgTexture.loadFromFile("background.jpg");
     if (!bgLoaded) bgLoaded = bgTexture.loadFromFile("background.jpg");
-    if (!bgLoaded) bgLoaded = bgTexture.loadFromFile("background.jpeg");
+    if (!bgLoaded) bgLoaded = bgTexture.loadFromFile("background.jpg");
     if (!bgLoaded) {
         cout << "Error loading background image!" << endl;
         cin.get();
