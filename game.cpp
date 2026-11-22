@@ -691,16 +691,17 @@ int main() {
                         }
                     }
                     else if (gameState == 5) { // 5-Skin Hangar Shop
-                        for (int i = 0; i < 5; i++) {
-                            if (skinCards[i].getGlobalBounds().contains(mousePosF)) {
-                                if (skinunlocked[i]) {
-                                    equippedskin = i;
-                                    jet.setTexture(skintexture[i], true);
-                                    playerFramewidth = static_cast<int>(skintexture[i].getSize().x) / totalPlayerframes;
-                                    playerFrameHeight = static_cast<int>(skintexture[i].getSize().y);
-                                    jet.setTextureRect(IntRect({ 0, 0 }, { playerFramewidth, playerFrameHeight }));
-                                    if (playerFramewidth > 0 && playerFrameHeight > 0) {
-                                        jet.setScale({ 64.f / static_cast<float>(playerFramewidth), 48.f / static_cast<float>(playerFrameHeight) });
+                       for (int i = 0; i < 5; i++) {
+                        if (skinCards[i].getGlobalBounds().contains(mousePosF)) {
+                        if (skinunlocked[i]) {
+                          equippedskin = i;
+                          jet.setTexture(skintexture[i], true);
+                          playerFramewidth = static_cast<int>(skintexture[i].getSize().x) / totalPlayerframes;
+                          playerFrameHeight = static_cast<int>(skintexture[i].getSize().y);
+                      
+                          jet.setTextureRect(IntRect({ 0, 0 }, { playerFramewidth, playerFrameHeight }));
+                          if (playerFramewidth > 0 && playerFrameHeight > 0) {
+                          jet.setScale({ 64.f / static_cast<float>(playerFramewidth), 48.f / static_cast<float>(playerFrameHeight) });
                                     }
                                 }
                                 else if (coins >= skinPrices[i]) {
