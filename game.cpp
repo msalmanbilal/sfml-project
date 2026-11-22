@@ -664,6 +664,63 @@ int main() {
                             window.close();
                         }
                     }
+                    else if (gameState == 4) { // Difficulty Select
+                        if (easyButton.getGlobalBounds().contains(mousePosF)) {
+                            enemySpeed = 4.0f;
+                            enemySpawnInterval = 2.0f;
+                            menumusic.stop();
+                            jet.setPosition({ 100.f, 285.f });
+                            gameState = 2;
+                        }
+                        else if (mediumButton.getGlobalBounds().contains(mousePosF)) {
+                            enemySpeed = 6.5f;
+                            enemySpawnInterval = 1.4f;
+                            menumusic.stop();
+                            jet.setPosition({ 100.f, 285.f });
+                            gameState = 2;
+                        }
+                        else if (hardButton.getGlobalBounds().contains(mousePosF)) {
+                            enemySpeed = 9.5f;
+                            enemySpawnInterval = 0.85f;
+                            menumusic.stop();
+                            jet.setPosition({ 100.f, 285.f });
+                            gameState = 2;
+                        }
+                        else if (backToMenuButton.getGlobalBounds().contains(mousePosF)) {
+                            gameState = 0;
+                        }
+                    }
+                    else if (gameState == 5) { // 5-Skin Hangar Shop
+                        for (int i = 0; i < 5; i++) {
+                            if (skinCards[i].getGlobalBounds().contains(mousePosF)) {
+                                if (skinunlocked[i]) {
+                                    equippedskin = i;
+                                    jet.setTexture(skintexture[i], true);
+                                    playerFramewidth = static_cast<int>(skintexture[i].getSize().x) / totalPlayerframes;
+                                    playerFrameHeight = static_cast<int>(skintexture[i].getSize().y);
+                                    jet.setTextureRect(IntRect({ 0, 0 }, { playerFramewidth, playerFrameHeight }));
+                                    if (playerFramewidth > 0 && playerFrameHeight > 0) {
+                                        jet.setScale({ 64.f / static_cast<float>(playerFramewidth), 48.f / static_cast<float>(playerFrameHeight) });
+                                    }
+                                }
+                                else if (coins >= skinPrices[i]) {
+                                    coins -= skinPrices[i];
+                                    skinunlocked[i] = true;
+                                    equippedskin = i;
+                                    jet.setTexture(skintexture[i], true);
+                                    playerFramewidth = static_cast<int>(skintexture[i].getSize().x) / totalPlayerframes;
+                                    playerFrameHeight = static_cast<int>(skintexture[i].getSize().y);
+                                    jet.setTextureRect(IntRect({ 0, 0 }, { playerFramewidth, playerFrameHeight }));
+                                    if (playerFramewidth > 0 && playerFrameHeight > 0) {
+                                        jet.setScale({ 64.f / static_cast<float>(playerFramewidth), 48.f / static_cast<float>(playerFrameHeight) });
+                                    }
+                                }
+                            }
+                        }
+                        if (backToMenuButton.getGlobalBounds().contains(mousePosF)) {
+                            gameState = 0;
+                        }
+                    }
                 }
             }
 
