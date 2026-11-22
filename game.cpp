@@ -412,17 +412,17 @@ int main() {
     shopMenuText.setFillColor(Color(255, 215, 0));
     shopMenuText.setPosition({ 685.f, 22.f });
     // Invisible click hitboxes matching difficulty.jpg & shop.jpg
-    RectangleShape easyButton(Vector2f(240.f, 48.f));
-    easyButton.setPosition({ 280.f, 235.f });
+    RectangleShape easyButton(Vector2f(260.f, 52.f));
+    easyButton.setPosition({ 270.f, 205.f });
 
-    RectangleShape mediumButton(Vector2f(240.f, 48.f));
-    mediumButton.setPosition({ 280.f, 308.f });
+    RectangleShape mediumButton(Vector2f(260.f, 52.f));
+    mediumButton.setPosition({ 270.f, 275.f });
 
-    RectangleShape hardButton(Vector2f(240.f, 48.f));
-    hardButton.setPosition({ 280.f, 381.f });
+    RectangleShape hardButton(Vector2f(260.f, 52.f));
+    hardButton.setPosition({ 270.f, 345.f });
 
     RectangleShape backToMenuButton(Vector2f(230.f, 44.f));
-    backToMenuButton.setPosition({ 285.f, 522.f });
+    backToMenuButton.setPosition({ 285.f, 540.f });
     //defining bullet graphics
     Texture bulletTexture;
     if (!bulletTexture.loadFromFile("bullet.png")) {
@@ -601,6 +601,12 @@ int main() {
 
                         //switch to "how to play" screen
                         if (howToPlayButton.getGlobalBounds().contains(mousePosF)) gameState = 1;
+                        else if (playButton.getGlobalBounds().contains(mousePosF)) {
+                            gameState = 4;
+                        } // Opens Difficulty Select
+                        else if (shopMenuButton.getGlobalBounds().contains(mousePosF)) {
+                            gameState = 5; // Open Hangar Shop
+                        }
                         //switch to actual gameplay
                         else if (playButton.getGlobalBounds().contains(mousePosF)) {
                             menumusic.stop();
@@ -861,6 +867,8 @@ int main() {
             //draw coins in top left corner of the main menu
             coinsText.setString(to_string(coins));
             window.draw(coinsText);
+            window.draw(shopMenuButton);
+            window.draw(shopMenuText);
 
         } else if (gameState == 1) {
             //will draw "how to play instructions" and close button
@@ -915,6 +923,61 @@ int main() {
             //drawing end screen
             window.draw(gameoversprite);
             window.draw(gameovertext);
+        }
+        else if (gameState == 4) {
+            window.draw(diffBgSprite);
+        }
+        else if (gameState == 5) {
+            window.draw(shopBgsprite);
+            // Top-left live coins balance
+            window.draw(coinSprite);
+            coinsText.setString(to_string(coins));
+            window.draw(coinsText);
+            //Animate shop jet previews smoothly using the existing frame timer
+            static int shopAnimTimer = 0, shopframe = 0;
+            shopAnimTimer++;
+            if (shopAnimTimer >= 6) {
+                shopAnimTimer = 0;
+                shopframe = (shopframe + 1) % 6;
+            }
+            for (int i = 0;i < 5;i++) {
+                //Gold glow for equipped , cyan for unlocked , dim for locked
+                if (equippedskin == i)skinCards[i].setOutlineColor(Color(255, 215, 0));
+                else if (skinunlocked[i])skinCards[i].setOutlineColor(Color(0, 230, 255));
+                else skinCards[i].setOutlineColor(Color(110, 125, 150));
+                window.draw(skinCards[i]);
+
+                // Live animated jet preview inside each hangar card
+                Sprite previewsprite(skintexture[i]);
+                int fw = static_cast<int>(skintexture[i].getSize().x) / 6;
+                int fh = static_cast<int>(skintexture[i].getSize().y);
+                if (fw > 0 && fh > 0) {
+                    previewsprite.setTextureRect(IntRect({ shopframe * fw,0 }, { fw,fh }));
+                    previewsprite.setScale({ 90.f / static_cast<float>(fw),64.f / static_cast<float>(fh) });
+                    previewsprite.setPosition({ cardX[i] + 50.f, cardY[i] + 22.f });
+                    window.draw(previewsprite);
+
+                }
+                //skin names and status 
+                Text cardtext(font);
+                cardtext.setCharacterSize(15);
+                cardtext.setOutlineColor(Color::Black);
+                cardtext.setOutlineThickness(1.5f);
+                cardtext.setPosition({ cardX[i] + 22.f,cardY[i] + 102.f });
+                if (equippedskin == i) {
+                    cardtext.setFillColor(Color(255, 215, 0));
+                    cardtext.setString(skinfnames[i] + "\n[EQUIPPED]");
+                }
+                else if (skinunlocked[i]) {
+                    cardtext.setFillColor(Color(0, 230, 255));
+                    cardtext.setString(skinfnames[i] + "\n[CLICK TO EQUIP");
+                }
+                else {
+                    cardtext.setFillColor(Color::White);
+                    cardtext.setString(skinfnames[i] + "\n" + to_string(skinPrices[i]) + "COINS");
+                }
+                window.draw(cardtext);
+            }
         }
 
         window.display();
