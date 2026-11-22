@@ -354,7 +354,75 @@ int main() {
     }
     jet.setPosition({ 100.f,285.f });
     float jetspeed = 6.f;
+    // =============================================================
+    //               Skin shop and difficulty level
+    // =============================================================
+    Texture shopBgTexture, diffBgTexture;
+    if (!shopBgTexture.loadFromFile("shop.jpg"))cout << "Error loading shop.jpg!" << endl;
+    if (!diffBgTexture.loadFromFile("difficulty.jpg"))cout << "Error loading difficulty" << endl;
 
+    Sprite shopBgsprite(shopBgTexture);
+    if (shopBgTexture.getSize().x > 0 && shopBgTexture.getSize().y > 0) {
+        shopBgsprite.setScale({
+            800.f / static_cast<float>(shopBgTexture.getSize().x),
+            600.f / static_cast<float>(shopBgTexture.getSize().y)
+            });
+    }
+    Sprite diffBgSprite(diffBgTexture);
+    if (diffBgTexture.getSize().x > 0 && diffBgTexture.getSize().y > 0) {
+        diffBgSprite.setScale({
+            800.f / static_cast<float>(diffBgTexture.getSize().x),
+            600.f / static_cast<float>(diffBgTexture.getSize().y)
+            });
+    } 
+    string skinfiles[5] = { "player.png","playerskin1.png","playerskin2.png","playerskin3.png","playerskin4.png" };
+    string skinfnames[5] = { "Standard","Crimson","Cobalt","Emerald","Phantom" };
+    int skinPrices[5] = { 0,1000,10000,50000,100000 };
+    bool skinunlocked[5] = { true,false,false,false,false };
+    int equippedskin = 0;
+    Texture skintexture[5];
+    for (int i = 0;i < 5;i++) {
+        if (!skintexture[i].loadFromFile(skinfiles[i])) {
+            cout << "Warning : Could not load " << skinfiles[i] << endl;
+        }
+    }
+
+    // 5 shop cards arranged in a 3-top and 2-bottom grid
+    float cardX[5] = { 85.f,305.f,525.f,195.f,415.f };
+    float cardY[5] = { 145.f,145.f,145.f,330.f,330.f };
+
+    RectangleShape skinCards[5];
+    for (int i = 0;i < 5;i++) {
+        skinCards[i].setSize({ 190.f,165.f });
+        skinCards[i].setPosition({ cardX[i],cardY[i] });
+        skinCards[i].setFillColor(Color(10, 18, 35, 190));
+        skinCards[i].setOutlineThickness(2.f);
+
+    }
+    // Main Menu "SHOP" button (Top-Right corner)
+    RectangleShape shopMenuButton(Vector2f(130.f, 42.f));
+    shopMenuButton.setPosition({ 650.f, 14.f });
+    shopMenuButton.setFillColor(Color(15, 28, 55, 220));
+    shopMenuButton.setOutlineColor(Color(255, 215, 0));
+    shopMenuButton.setOutlineThickness(2.f);
+
+    Text shopMenuText(font);
+    shopMenuText.setString("SHOP");
+    shopMenuText.setCharacterSize(20);
+    shopMenuText.setFillColor(Color(255, 215, 0));
+    shopMenuText.setPosition({ 685.f, 22.f });
+    // Invisible click hitboxes matching difficulty.jpg & shop.jpg
+    RectangleShape easyButton(Vector2f(240.f, 48.f));
+    easyButton.setPosition({ 280.f, 235.f });
+
+    RectangleShape mediumButton(Vector2f(240.f, 48.f));
+    mediumButton.setPosition({ 280.f, 308.f });
+
+    RectangleShape hardButton(Vector2f(240.f, 48.f));
+    hardButton.setPosition({ 280.f, 381.f });
+
+    RectangleShape backToMenuButton(Vector2f(230.f, 44.f));
+    backToMenuButton.setPosition({ 285.f, 522.f });
     //defining bullet graphics
     Texture bulletTexture;
     if (!bulletTexture.loadFromFile("bullet.png")) {
