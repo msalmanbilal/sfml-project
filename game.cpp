@@ -247,7 +247,7 @@ int main() {
     srand(static_cast<unsigned int>(time(0)));
 
     //building our jet and window
-    RenderWindow window(VideoMode({ 800, 600 }), "Nebula Strike");
+    RenderWindow window(VideoMode({ 800, 600 }), "Fighter Jet");
     window.setFramerateLimit(60);           //60 frame limit ensures the game runs at a smooth and predictable speed on any computer, otherwise the game might crash on low-processing pcs
 
     /* ------- MAIN MENU ------- */
