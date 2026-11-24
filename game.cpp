@@ -184,31 +184,45 @@ void Collision(vector<float>& bulletX, vector<float>& bulletY, vector<float>& en
 void UpdateExplosion(vector<float>& expX, vector<float>& expY, vector<float>& expTimer) {
     for (int i = 0;i < expTimer.size();) {
         expTimer[i] -= 1.f; // Decrease timer by 1 frame(picture)
-            if (expTimer[i] <= 0.f) {
-                //Time is up , erase the explosion from the screen
-                expX.erase(expX.begin() + i);
-                expY.erase(expY.begin() + i);
-                expTimer.erase(expTimer.begin() + i);
-            }
-            else {
-                i++;
-            }
+        if (expTimer[i] <= 0.f) {
+            //Time is up , erase the explosion from the screen
+            expX.erase(expX.begin() + i);
+            expY.erase(expY.begin() + i);
+            expTimer.erase(expTimer.begin() + i);
+        }
+        else {
+            i++;
+        }
     }
 }
 
+//              HOVER POP UP HELPER FUNCTION
+//         Every frame (60 times per second) if cursor is inside btn target scale pops it up 1.08 making it looking 8% bigger
+void Updatehoverbutton(RectangleShape& btn, Text& label, Vector2f mousePos,Color baseFill, Color hoverFill, Color baseOutline, Color hoverOutline)
+{
+    bool hovered = btn.getGlobalBounds().contains(mousePos);
+    float targetscale = hovered ? 1.08f : 1.0f;
+    float currentscale = btn.getScale().x;
+    float nextscale = currentscale + (targetscale - currentscale) * 0.25f;
+    btn.setScale({ nextscale,nextscale });
+    label.setScale({ nextscale,nextscale });
+    btn.setFillColor(hovered ? hoverFill : baseFill);
+    btn.setOutlineColor(hovered ? hoverOutline : baseOutline);
+    btn.setOutlineThickness(hovered ? 3.f : 2.f);
+}
 
 
 int main() {
 
     //building our jet and window
-    RenderWindow window(VideoMode({800, 600}), "Nebula Strike");
+    RenderWindow window(VideoMode({ 800, 600 }), "Nebula Strike");
     window.setFramerateLimit(60);           //60 frame limit ensures the game runs at a smooth and predictable speed on any computer, otherwise the game might crash on low-processing pcs
-    
+
     /* ------- MAIN MENU ------- */
 
     int gameState = 0;
     /*
-    game states: 
+    game states:
     0 - main menu
     1 - how to play instructions
     2 - actual game
@@ -216,13 +230,13 @@ int main() {
     // font's path from Windows directory
     Font font;
     //sets up font style to 'Arial'
-    int fontLoad = font.openFromFile("/System/Library/Fonts/Supplemental/Arial.ttf") || font.openFromFile("C:/Windows/Fonts/arial.ttf");
+    int fontLoad = font.openFromFile("C:/Windows/Fonts/arial.ttf");
     /*
     since there is a clash between OS of the contributors so we added this || sign, so we don't have to update the file path everytime
     */
 
     if (!fontLoad) cout << "Error loading text font!" << endl;
-    
+
     // ------Gameplay Tracking Variables------
     int hearts = 3;
     int score = 0;
@@ -232,12 +246,12 @@ int main() {
     vector<float>expX;
     vector<float>expY;
     vector<float>expTimer; // Tracks how long the explosion stays on the screen
-    
+
     //===============================================
     //     HUD (Head up Display) Text Setup
     //===============================================
-    
-   
+
+
     // Coins Icon and Numeric Balance (Top left of Main menu)
     Texture coinTexture;
     if (!coinTexture.loadFromFile("coin.png")) {
@@ -253,12 +267,12 @@ int main() {
     //MAIN MENU COINS TEXT 
     Text coinsText(font);
     coinsText.setCharacterSize(24);
-    coinsText.setFillColor(Color(255,215,0));
+    coinsText.setFillColor(Color(255, 215, 0));
     coinsText.setOutlineColor(Color::Black);
     coinsText.setOutlineThickness(2.f);
     coinsText.setPosition({ 58.f,17.f });
     coinsText.setString("0");
-    
+
     // IN GAME SCORE TEXT
     Text scoreText(font);
     scoreText.setCharacterSize(22);
@@ -267,17 +281,17 @@ int main() {
     scoreText.setOutlineThickness(2.f);
     scoreText.setPosition({ 15.f,12.f });
     scoreText.setString("Score : 0");
-    
+
     //main menu buttons setup
     RectangleShape playButton(Vector2f(200.f, 50.f));
-    playButton.setPosition({290.f, 230.f});
+    playButton.setPosition({ 290.f, 230.f });
 
     RectangleShape howToPlayButton(Vector2f(200.f, 50.f));
-    howToPlayButton.setPosition({290.f, 305.f});
+    howToPlayButton.setPosition({ 290.f, 305.f });
 
     RectangleShape closeButton(Vector2f(220.f, 50.f));
-    closeButton.setPosition({290.f, 380.f});
-    closeButton.setFillColor(Color(175,35,35));
+    closeButton.setPosition({ 290.f, 380.f });
+    closeButton.setFillColor(Color(175, 35, 35));
     closeButton.setOutlineColor(Color::White);
     closeButton.setOutlineThickness(2.f);
     //menu text labels 
@@ -285,14 +299,14 @@ int main() {
     closeText.setString("Exit");
     closeText.setCharacterSize(20);
     closeText.setFillColor(Color::White);
-    closeText.setPosition({342.f, 392.f});
+    closeText.setPosition({ 342.f, 392.f });
 
     //"How to play" screen instrunction text
     Text instructionTitle(font);
     instructionTitle.setString("GAME RULES & CONTROLS");
     instructionTitle.setCharacterSize(22);
     instructionTitle.setFillColor(Color::Yellow);
-    instructionTitle.setPosition({270.f, 100.f});
+    instructionTitle.setPosition({ 270.f, 100.f });
 
     Text instructionBody(font);
     instructionBody.setString(
@@ -306,8 +320,8 @@ int main() {
     );
     instructionBody.setCharacterSize(15);
     instructionBody.setFillColor(Color::White);
-    instructionBody.setPosition({180.f, 150.f});
-    
+    instructionBody.setPosition({ 180.f, 150.f });
+
     // defining 6-segment scrolling background
     Texture bgTexture;
     bool bgLoaded = bgTexture.loadFromFile("background.jpg");
@@ -342,7 +356,7 @@ int main() {
         cin.get();
         return 1;
     }
-    
+
     Sprite jet(playerTexture);
     int totalPlayerframes = 6;
     int playerFramewidth = static_cast<int>(playerTexture.getSize().x) / totalPlayerframes;
@@ -374,7 +388,7 @@ int main() {
             800.f / static_cast<float>(diffBgTexture.getSize().x),
             600.f / static_cast<float>(diffBgTexture.getSize().y)
             });
-    } 
+    }
     string skinfiles[5] = { "player.png","playerskin1.png","playerskin2.png","playerskin3.png","playerskin4.png" };
     string skinfnames[5] = { "Standard","Crimson","Cobalt","Emerald","Phantom" };
     int skinPrices[5] = { 0,1000,10000,50000,100000 };
@@ -438,7 +452,7 @@ int main() {
         cout << "Error loading heart.png!" << endl;
     }
     Sprite heartSprite(heartTexture);
-    
+
     // defining explosion graphics
     Texture expTexture;
     if (!expTexture.loadFromFile("explosion.png")) {
@@ -475,7 +489,7 @@ int main() {
     // Invisible click hitboxes 
     RectangleShape playagainbutton(Vector2f(245.f, 44.f));
     playagainbutton.setPosition({ 278.f,400.f });
-    
+
     RectangleShape mainmenubutton(Vector2f(230.f, 44.f));
     mainmenubutton.setPosition({ 278.f,463.f });
 
@@ -529,35 +543,87 @@ int main() {
 
     bool movingUp = false, movingDown = false, movingRight = false, movingLeft = false;
     //movement flags, they will turn true if keys are pressed
-    
+
 
     // ========================================================
     //                Main Menu SetUP
     // ========================================================
-    Texture menuTexture;
-    if (!menuTexture.loadFromFile("menu.jpg")) {
-        cout << "Error loading menu.jpg!"<< endl;
-    }
-    Sprite menuSprite(menuTexture);
-    // Scale the full single-frame image to fit the 800x600 window
-    if (menuTexture.getSize().x > 0 && menuTexture.getSize().y > 0) {
-        menuSprite.setScale({
-            800.f / static_cast<float>(menuTexture.getSize().x),
-            600.f / static_cast<float>(menuTexture.getSize().y)
-            });
-    }
-    
-    // invisible clikc hit boxes
-    playButton.setSize({ 220.f, 42.f });
-    playButton.setPosition({ 290.f, 412.f });
+    Texture menuBgTexture;
+    if (!menuBgTexture.loadFromFile("menu_bg.jpg")) menuBgTexture.loadFromFile("background.jpg");
+    menuBgTexture.setRepeated(true);
 
-    howToPlayButton.setSize({ 220.f, 42.f });
-    howToPlayButton.setPosition({ 290.f, 470.f });
+    Sprite menuBgSprite(menuBgTexture);
+    int menuBgSegWidth = static_cast<int>(menuBgTexture.getSize().x) / 6;
+    int menuBgHeight = static_cast<int>(menuBgTexture.getSize().y);
+    float menuBgScrollX = 0.f;
+    if (menuBgSegWidth > 0 && menuBgHeight > 0) {
+        menuBgSprite.setTextureRect(IntRect({ 0, 0 }, { menuBgSegWidth, menuBgHeight }));
+        menuBgSprite.setScale({ 800.f / static_cast<float>(menuBgSegWidth), 600.f / static_cast<float>(menuBgHeight) });
+    }
 
-    closeButton.setSize({ 290.f, 42.f });
-    closeButton.setPosition({ 290.f, 528.f });
-    // keep close text aligned with close button
-    closeText.setPosition({ 382.f, 462.f });
+    Texture titleLogoTexture;
+    bool titleLogoLoaded = titleLogoTexture.loadFromFile("title_logo.png");
+    Sprite titleLogoSprite(titleLogoTexture);
+    if (titleLogoLoaded && titleLogoTexture.getSize().x > 0 && titleLogoTexture.getSize().y > 0) {
+        titleLogoSprite.setScale({ 520.f / static_cast<float>(titleLogoTexture.getSize().x), 175.f / static_cast<float>(titleLogoTexture.getSize().y) });
+        titleLogoSprite.setPosition({ 140.f, 45.f });
+    }
+
+    float menuJetX = -80.f, menuJetY = 265.f;
+
+    // Main Menu interactive buttons (centered origins so scaling pops outward from center)
+    playButton.setSize({ 240.f, 48.f });
+    playButton.setOrigin({ 120.f, 24.f });
+    playButton.setPosition({ 400.f, 385.f });
+
+    Text playText(font, "PLAY", 22);
+    FloatRect pb = playText.getLocalBounds();
+    playText.setOrigin({ pb.position.x + pb.size.x / 2.f, pb.position.y + pb.size.y / 2.f });
+    playText.setPosition({ 400.f, 385.f });
+
+    howToPlayButton.setSize({ 240.f, 48.f });
+    howToPlayButton.setOrigin({ 120.f, 24.f });
+    howToPlayButton.setPosition({ 400.f, 450.f });
+
+    Text howToPlayText(font, "HOW TO PLAY", 20);
+    FloatRect hb = howToPlayText.getLocalBounds();
+    howToPlayText.setOrigin({ hb.position.x + hb.size.x / 2.f, hb.position.y + hb.size.y / 2.f });
+    howToPlayText.setPosition({ 400.f, 450.f });
+
+    closeButton.setSize({ 240.f, 48.f });
+    closeButton.setOrigin({ 120.f, 24.f });
+    closeButton.setPosition({ 400.f, 515.f });
+    closeText.setString("EXIT");
+    FloatRect cb = closeText.getLocalBounds();
+    closeText.setOrigin({ cb.position.x + cb.size.x / 2.f, cb.position.y + cb.size.y / 2.f });
+    closeText.setPosition({ 400.f, 515.f });
+
+    // Difficulty screen interactive buttons (centered origins for hover pop)
+    Text diffTitle(font, "SELECT MISSION DIFFICULTY", 30);
+    diffTitle.setFillColor(Color(0, 230, 255));
+    FloatRect dtb = diffTitle.getLocalBounds();
+    diffTitle.setOrigin({ dtb.position.x + dtb.size.x / 2.f, dtb.position.y + dtb.size.y / 2.f });
+    diffTitle.setPosition({ 400.f, 110.f });
+
+    easyButton.setOrigin({ 130.f, 27.f });   easyButton.setPosition({ 400.f, 220.f });
+    mediumButton.setOrigin({ 130.f, 27.f }); mediumButton.setPosition({ 400.f, 300.f });
+    hardButton.setOrigin({ 130.f, 27.f });   hardButton.setPosition({ 400.f, 380.f });
+
+    Text easyText(font, "EASY (Cadet)", 22);
+    FloatRect eb = easyText.getLocalBounds();
+    easyText.setOrigin({ eb.position.x + eb.size.x / 2.f, eb.position.y + eb.size.y / 2.f });
+    easyText.setPosition({ 400.f, 220.f });
+
+    Text mediumText(font, "MEDIUM (Pilot)", 22);
+    FloatRect mb = mediumText.getLocalBounds();
+    mediumText.setOrigin({ mb.position.x + mb.size.x / 2.f, mb.position.y + mb.size.y / 2.f });
+    mediumText.setPosition({ 400.f, 300.f });
+
+    Text hardText(font, "HARD (Ace)", 22);
+    FloatRect hdb = hardText.getLocalBounds();
+    hardText.setOrigin({ hdb.position.x + hdb.size.x / 2.f, hdb.position.y + hdb.size.y / 2.f });
+    hardText.setPosition({ 400.f, 380.f });
+
 
     //============================================
     //                Main Menu Background music
@@ -588,8 +654,8 @@ int main() {
     while (window.isOpen()) {
 
         while (const optional event = window.pollEvent()) {
-            if (event->is<Event::Closed>()) 
-                window.close();            
+            if (event->is<Event::Closed>())
+                window.close();
 
             //mouse click handling for menu navigation
             if (const auto* cursorPressed = event->getIf<Event::MouseButtonPressed>()) {
@@ -607,20 +673,15 @@ int main() {
                         else if (shopMenuButton.getGlobalBounds().contains(mousePosF)) {
                             gameState = 5; // Open Hangar Shop
                         }
-                        //switch to actual gameplay
-                        else if (playButton.getGlobalBounds().contains(mousePosF)) {
-                            menumusic.stop();
-                            gameState = 2;
-                        }
                         // close the game window
                         else if (closeButton.getGlobalBounds().contains(mousePosF)) window.close();
-                        
-                        
+
+
 
                     }
                     else if (gameState == 1) {     //"how to play" state
                         //return to main menu
-                        if (closeButton.getGlobalBounds().contains(mousePosF)) gameState = 0;
+                        if (backToMenuButton.getGlobalBounds().contains(mousePosF)) gameState = 0;
                     }
                     else if (gameState == 3) {
                         if (playagainbutton.getGlobalBounds().contains(mousePosF)) {
@@ -643,11 +704,12 @@ int main() {
                             expX.clear(); // clear explosion of the screen
                             expY.clear();
                             expTimer.clear();
-            
-                        } else if (mainmenubutton.getGlobalBounds().contains(mousePosF)) {
+
+                        }
+                        else if (mainmenubutton.getGlobalBounds().contains(mousePosF)) {
                             gameState = 0;    // takes back to main menu
                             menumusic.play();// starts the music again when goes to main menu
-                        
+
 
                             // Resest all stats for the next game
                             hearts = 3;
@@ -666,7 +728,8 @@ int main() {
                             expX.clear(); // clear explosion of the screen
                             expY.clear();
                             expTimer.clear();
-                        } else if (endgamebutton.getGlobalBounds().contains(mousePosF)) {
+                        }
+                        else if (endgamebutton.getGlobalBounds().contains(mousePosF)) {
                             window.close();
                         }
                     }
@@ -697,17 +760,17 @@ int main() {
                         }
                     }
                     else if (gameState == 5) { // 5-Skin Hangar Shop
-                       for (int i = 0; i < 5; i++) {
-                        if (skinCards[i].getGlobalBounds().contains(mousePosF)) {
-                        if (skinunlocked[i]) {
-                          equippedskin = i;
-                          jet.setTexture(skintexture[i], true);
-                          playerFramewidth = static_cast<int>(skintexture[i].getSize().x) / totalPlayerframes;
-                          playerFrameHeight = static_cast<int>(skintexture[i].getSize().y);
-                      
-                          jet.setTextureRect(IntRect({ 0, 0 }, { playerFramewidth, playerFrameHeight }));
-                          if (playerFramewidth > 0 && playerFrameHeight > 0) {
-                          jet.setScale({ 64.f / static_cast<float>(playerFramewidth), 48.f / static_cast<float>(playerFrameHeight) });
+                        for (int i = 0; i < 5; i++) {
+                            if (skinCards[i].getGlobalBounds().contains(mousePosF)) {
+                                if (skinunlocked[i]) {
+                                    equippedskin = i;
+                                    jet.setTexture(skintexture[i], true);
+                                    playerFramewidth = static_cast<int>(skintexture[i].getSize().x) / totalPlayerframes;
+                                    playerFrameHeight = static_cast<int>(skintexture[i].getSize().y);
+
+                                    jet.setTextureRect(IntRect({ 0, 0 }, { playerFramewidth, playerFrameHeight }));
+                                    if (playerFramewidth > 0 && playerFrameHeight > 0) {
+                                        jet.setScale({ 64.f / static_cast<float>(playerFramewidth), 48.f / static_cast<float>(playerFrameHeight) });
                                     }
                                 }
                                 else if (coins >= skinPrices[i]) {
@@ -732,7 +795,7 @@ int main() {
             }
 
             //adding functionality to jet to move up and down
-        
+
             if (const auto* keyPressed = event->getIf<Event::KeyPressed>()) {
 
                 //when the desired up-down keys are pressed they will turn the two flags true
@@ -757,14 +820,14 @@ int main() {
                             bulletvelY.push_back(speedsY[d]);
                         }
                     }
-                else {
-                    // Normal FIRE : 1 bullet to the right
-                    bulletX.push_back(pos.x + 60.f);
-                    bulletY.push_back(pos.y + 13.f);
-                    bulletvelX.push_back(10.f); //10 speed to the right
-                    bulletvelY.push_back(0.f);  // 0 speed  up/down
-               }
-                    
+                    else {
+                        // Normal FIRE : 1 bullet to the right
+                        bulletX.push_back(pos.x + 60.f);
+                        bulletY.push_back(pos.y + 13.f);
+                        bulletvelX.push_back(10.f); //10 speed to the right
+                        bulletvelY.push_back(0.f);  // 0 speed  up/down
+                    }
+
                 }
                 /*
                 it basically grabs the position of jet in XY plane (from where the bullet is to be fired),
@@ -789,6 +852,34 @@ int main() {
         }
 
         //actual game state
+        Vector2 liveMouse = window.mapPixelToCoords(Mouse::getPosition(window));
+        if (gameState == 0) {
+            menuBgScrollX += 1.5f;
+            if (menuBgScrollX >= static_cast<float>(menuBgTexture.getSize().x)) menuBgScrollX -= static_cast<float>(menuBgTexture.getSize().x);
+            if (menuBgSegWidth > 0 && menuBgHeight > 0) menuBgSprite.setTextureRect(IntRect({ static_cast<int>(menuBgScrollX), 0 }, { menuBgSegWidth, menuBgHeight }));
+            playeranimtimer++;
+            if (playeranimtimer >= 5) {
+                playeranimtimer = 0;
+                currentPLayerFrame = (currentPLayerFrame + 1) & totalPlayerframes;
+                jet.setTextureRect(IntRect({ currentenemyframe * playerFramewidth,0 }, { playerFramewidth,playerFrameHeight }));
+            }
+            menuJetX += 3.0f;
+            if (menuJetX > 850.f)menuJetX = -90.f;
+            jet.setPosition({ menuJetX,menuJetY });
+
+            Updatehoverbutton(playButton, playText, liveMouse, Color(15, 45, 85, 220), Color(25, 95, 165, 245), Color(0, 220, 255), Color(255, 215, 0));
+            Updatehoverbutton(howToPlayButton, howToPlayText, liveMouse, Color(15, 45, 85, 220), Color(25, 95, 165, 245), Color(0, 220, 255), Color(255, 215, 0));
+            Updatehoverbutton(closeButton, closeText, liveMouse, Color(130, 25, 35, 220), Color(200, 40, 50, 245), Color(255, 120, 120), Color(255, 215, 0));
+        }
+        else if (gameState == 4) {
+            menuBgScrollX += 1.2f;
+            if (menuBgScrollX >= static_cast<float>(menuBgTexture.getSize().x))menuBgScrollX -= static_cast<float>(menuBgTexture.getSize().x);
+            if (menuBgSegWidth > 0 && menuBgHeight > 0)menuBgSprite.setTextureRect(IntRect({ static_cast<int>(menuBgScrollX),0 }, { menuBgSegWidth,menuBgHeight }));
+            Updatehoverbutton(easyButton, easyText, liveMouse, Color(18, 115, 55, 225), Color(28, 175, 80, 250), Color(120, 255, 160), Color(255, 215, 0));
+            Updatehoverbutton(mediumButton, mediumText, liveMouse, Color(175, 110, 15, 225), Color(230, 150, 25, 250), Color(255, 210, 90), Color(0, 240, 255));
+            Updatehoverbutton(hardButton, hardText, liveMouse, Color(165, 28, 28, 225), Color(225, 42, 42, 250), Color(255, 130, 130), Color(255, 215, 0));
+        }
+
         if (gameState == 2) {
             playeranimtimer++;
             if (playeranimtimer >= 5) {
@@ -813,22 +904,22 @@ int main() {
             if (bgScrollX >= static_cast<float>(bgTexture.getSize().x)) {
                 bgScrollX -= static_cast<float>(bgTexture.getSize().x);
             }
-            bgSprite.setTextureRect(IntRect({ static_cast<int>(bgScrollX),0},{bgSegmentWidth,bgHeight}));
+            bgSprite.setTextureRect(IntRect({ static_cast<int>(bgScrollX),0 }, { bgSegmentWidth,bgHeight }));
 
-            Jet(jet,jetspeed,movingUp,movingDown,movingRight,movingLeft);
-            Bullets(bulletX,bulletY,bulletvelX,bulletvelY);
-           // Pass hearts here form the function (Pass by reference)
-            Enemies(enemyX,enemyY, enemySpeed, enemySpawnClock, enemySpawnInterval,hearts);
+            Jet(jet, jetspeed, movingUp, movingDown, movingRight, movingLeft);
+            Bullets(bulletX, bulletY, bulletvelX, bulletvelY);
+            // Pass hearts here form the function (Pass by reference)
+            Enemies(enemyX, enemyY, enemySpeed, enemySpawnClock, enemySpawnInterval, hearts);
             // Pass the score , killcount and coins from the function (Pass by reference)
             Collision(bulletX, bulletY, enemyX, enemyY, score, killcount, coins, heartregencount, expX, expY, expTimer, hearts, bulletvelX, bulletvelY, omniActive, omniTimer, jet.getPosition().x, jet.getPosition().y, 40.f, 40.f);
             UpdateExplosion(expX, expY, expTimer);
-             // Omni Timer Countdown
+            // Omni Timer Countdown
             if (omniActive == true) {
                 omniTimer--; // Count down 1 frame
                 if (omniTimer <= 0) {
                     omniActive = false; // Turn off after 5 seconds
                 }
-             }
+            }
             //Game Over Logic 
             if (hearts <= 0) {
                 gameState = 3; // Send player back to Main Menu 
@@ -853,7 +944,7 @@ int main() {
                 expY.clear();
                 expTimer.clear();
             }
-            
+
         }
 
         window.clear(Color::Black);
@@ -861,31 +952,37 @@ int main() {
 
         /*------ rendering above states -----*/
         if (gameState == 0) {
-            window.draw(menuSprite);
-            //will draw main menu buttons and text labels
+            window.draw(menuBgSprite);
+            window.draw(jet);
+            if (titleLogoLoaded)window.draw(titleLogoSprite);
+            window.draw(playButton); window.draw(playText);
+            window.draw(howToPlayButton); window.draw(howToPlayText);
+            window.draw(closeButton); window.draw(closeText);
+
             window.draw(coinSprite);
-            //draw coins in top left corner of the main menu
             coinsText.setString(to_string(coins));
             window.draw(coinsText);
             window.draw(shopMenuButton);
             window.draw(shopMenuText);
 
-        } else if (gameState == 1) {
+        }
+        else if (gameState == 1) {
             //will draw "how to play instructions" and close button
             window.draw(instructionTitle);
             window.draw(instructionBody);
             window.draw(closeButton);
             window.draw(closeText);
 
-        } else if (gameState == 2) {
-           
+        }
+        else if (gameState == 2) {
+
             //all the actual gameplay
 
             //drawing background first
             window.draw(bgSprite);
 
             //drawing jet
-            window.draw(jet); 
+            window.draw(jet);
 
             // Draw score during Gameplay
             scoreText.setString("Score: " + to_string(score));
@@ -903,29 +1000,35 @@ int main() {
 
             //drawing enemies
             for (int i = 0; i < enemyX.size(); i++) {
-                enemyJets.setPosition({enemyX[i], enemyY[i]});    //will make the enemy move from right to left
+                enemyJets.setPosition({ enemyX[i], enemyY[i] });    //will make the enemy move from right to left
                 window.draw(enemyJets);
             }
 
             //drawing bullets
             for (int i = 0; i < bulletX.size(); i++) {
-                bulletSprite.setPosition({bulletX[i], bulletY[i]});   // after every iteration (x, y) changes making bullet go right
+                bulletSprite.setPosition({ bulletX[i], bulletY[i] });   // after every iteration (x, y) changes making bullet go right
                 window.draw(bulletSprite);
                 // bullet goes right and vanishes at the end of screen, if it isn't collided with anything
             }
-           // drawing explosions
+            // drawing explosions
             for (int i = 0;i < expX.size();i++) {
                 expSprite.setPosition({ expX[i],expY[i] });
                 window.draw(expSprite);
             }
 
-        } else if (gameState == 3) {
+        }
+        else if (gameState == 3) {
             //drawing end screen
             window.draw(gameoversprite);
             window.draw(gameovertext);
         }
         else if (gameState == 4) {
-            window.draw(diffBgSprite);
+            window.draw(menuBgSprite);
+            window.draw(diffTitle);
+            window.draw(easyButton); window.draw(easyText);
+            window.draw(mediumButton); window.draw(mediumText);
+            window.draw(hardButton); window.draw(hardText);
+            window.draw(backToMenuButton);
         }
         else if (gameState == 5) {
             window.draw(shopBgsprite);
