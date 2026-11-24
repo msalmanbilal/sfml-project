@@ -262,7 +262,7 @@ int main() {
     // font's path from Windows directory
     Font font;
     //sets up font style to 'Arial'
-    int fontLoad = font.openFromFile("C:/Windows/Fonts/arial.ttf");
+    int fontLoad = font.openFromFile("/System/Library/Fonts/Supplemental/Arial.ttf");
     /*
     since there is a clash between OS of the contributors so we added this || sign, so we don't have to update the file path everytime
     */
