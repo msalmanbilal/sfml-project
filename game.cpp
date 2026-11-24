@@ -99,7 +99,7 @@ void Enemies(vector<float>& enemyX, vector<float>& enemyY, float enemySpeed, Clo
 
 //when a bullet hits an enemy plane, both are supposed to be erased
 void Collision(vector<float>& bulletX, vector<float>& bulletY, vector<float>& enemyX, vector<float>& enemyY, int& score, int& killcount, int& coins, int& heartregencount, vector<float>& expX, vector<float>& expY, vector<float>& expTimer,
-    int& hearts, vector<float> &bulletVelX, vector<float> &bulletVelY, bool&omniactive, int&omnitimer, float playerX, float playerY, float playerWidth, float playerHeight) {
+    int& hearts, vector<float> &bulletVelX, vector<float> &bulletVelY, bool&omniactive, int&omnitimer, float playerX, float playerY, float playerWidth, float playerHeight,int& totalRunKills,bool bossActive) {
     
     for (int k = 0; k < enemyX.size();) {
         float enemyWidth = 40.f, enemyHeight = 30.f;
@@ -145,6 +145,10 @@ void Collision(vector<float>& bulletX, vector<float>& bulletY, vector<float>& en
                 // Reward : you killed an enemy!
                 score += 1;
                 killcount++;
+                // for boss
+                if (!bossActive) {
+                    totalRunKills++;
+                }
                 // Heart Regeneration (Every 7 kills)
                 if (hearts < 3) {
                     heartregencount++;
@@ -604,6 +608,40 @@ int main() {
 
     Clock enemySpawnClock;
     float enemySpawnInterval = 1.5f;   // enemy spawn rate (spawns a new enemy after every 1.5 sec)
+    // Boss Fighter variables
+    bool bossActive = false;
+    int bossTier = 0;
+    int totalRunKills = 0;
+    int bossHP = 0;
+    int bossmaxhp = 25;
+    float bossX = 820.f, bossY = 220.f;
+    float bossVelY = 3.0f;
+    int bossshoottimer = 0;
+    int bossshootcooldown = 75;
+    int bosscoinreward = 500;
+    Color bossTint = Color(255, 110, 110);
+
+    vector<float> bossBulletX;
+    vector<float>bossBulletY;
+    vector<float>bossBulletVelX;
+    vector<float>bossBulletVelY;
+   
+    RectangleShape bossHpBack(Vector2f(320.f, 18.f));
+    bossHpBack.setPosition({ 240.f, 14.f });
+    bossHpBack.setFillColor(Color(35, 10, 10, 225));
+    bossHpBack.setOutlineColor(Color(255, 215, 0));
+    bossHpBack.setOutlineThickness(2.f);
+
+    RectangleShape bossHpBar(Vector2f(320.f, 18.f));
+    bossHpBar.setPosition({ 240.f, 14.f });
+    bossHpBar.setFillColor(Color(225, 35, 35));
+
+    Text bossLabel(font, "VANGUARD BOSS", 14);
+    bossLabel.setFillColor(Color(255, 215, 0));
+    bossLabel.setOutlineColor(Color::Black);
+    bossLabel.setOutlineThickness(1.5f);
+    bossLabel.setPosition({ 315.f, 35.f });
+
 
 
     bool movingUp = false, movingDown = false, movingRight = false, movingLeft = false;
@@ -711,6 +749,15 @@ int main() {
     gameovermusic.setLooping(true);
     gameovermusic.setVolume(50.f);
 
+    // Bosses Texture defination 
+    Texture bossTextures[4];
+    string bossFiles[4] = { "boss1.png","boss2.png","boss3.png","boss4.png" };
+    for (int i = 0;i < 4;i++) {
+        if (!bossTextures[i].loadFromFile(bossFiles[i])) {
+            cout << "Warning : Could not load " << bossFiles[i] << endl;
+        }
+    }
+
     
     while (window.isOpen()) {
 
@@ -774,6 +821,13 @@ int main() {
                                 obsY[i] = 0.f;
                                 obsSpeed[i] = 0.f;
                             }
+                            bossActive = false;
+                            bossTier = 0;
+                            totalRunKills = 0;
+                            bossBulletX.clear();
+                            bossBulletY.clear();
+                            bossBulletVelX.clear();
+                            bossBulletVelY.clear();
 
                         }
                         else if (mainmenubutton.getGlobalBounds().contains(mousePosF)) {
@@ -807,6 +861,13 @@ int main() {
                                 obsY[i] = 0.f;
                                 obsSpeed[i] = 0.f;
                             }
+                            bossActive = false;
+                            bossTier = 0;
+                            totalRunKills = 0;
+                            bossBulletX.clear();
+                            bossBulletY.clear();
+                            bossBulletVelX.clear();
+                            bossBulletVelY.clear();
 
                         }
                         else if (endgamebutton.getGlobalBounds().contains(mousePosF)) {
@@ -819,7 +880,7 @@ int main() {
                             enemySpawnInterval = 2.0f;
                             maxOnScreen = 2;
                             spawnCooldown = 0;
-                            for(int i = 0; i < MAX_OBS; i++) {
+                            for (int i = 0; i < MAX_OBS; i++) {
                                 obsActive[i] = false;
                             }
 
@@ -832,7 +893,7 @@ int main() {
                             enemySpawnInterval = 1.4f;
                             maxOnScreen = 4;
                             spawnCooldown = 0;
-                            for(int i = 0; i < MAX_OBS; i++) {
+                            for (int i = 0; i < MAX_OBS; i++) {
                                 obsActive[i] = false;
                             }
 
@@ -845,7 +906,7 @@ int main() {
                             enemySpawnInterval = 0.85f;
                             maxOnScreen = 6;
                             spawnCooldown = 0;
-                            for(int i = 0; i < MAX_OBS; i++) {
+                            for (int i = 0; i < MAX_OBS; i++) {
                                 obsActive[i] = false;
                             }
 
@@ -1009,8 +1070,143 @@ int main() {
             // Pass hearts here form the function (Pass by reference)
             Enemies(enemyX, enemyY, enemySpeed, enemySpawnClock, enemySpawnInterval, hearts);
             // Pass the score , killcount and coins from the function (Pass by reference)
-            Collision(bulletX, bulletY, enemyX, enemyY, score, killcount, coins, heartregencount, expX, expY, expTimer, hearts, bulletvelX, bulletvelY, omniActive, omniTimer, jet.getPosition().x, jet.getPosition().y, 40.f, 40.f);
+            Collision(bulletX, bulletY, enemyX, enemyY, score, killcount, coins, heartregencount, expX, expY, expTimer, hearts, bulletvelX, bulletvelY, omniActive, omniTimer, jet.getPosition().x, jet.getPosition().y, 40.f, 40.f, totalRunKills, bossActive);
             UpdateExplosion(expX, expY, expTimer);
+            int targetTier = 0;
+            if (totalRunKills >= 100 && bossTier < 4) targetTier = 4;
+            else if (totalRunKills >= 75 && bossTier < 3) targetTier = 3;
+            else if (totalRunKills >= 50 && bossTier < 2) targetTier = 2;
+            else if (totalRunKills >= 25 && bossTier < 1) targetTier = 1;
+
+            if (!bossActive && targetTier > 0) {
+                bossActive = true;
+                bossTier = targetTier;
+                bossX = 820.f;
+                bossY = 210.f;
+                bossshoottimer = 0;
+                if (bossTier == 1) {
+                    bossmaxhp = 25; bossVelY = 2.8f; bossshootcooldown = 75; bosscoinreward = 500;
+                    bossTint = Color(255, 120, 120);
+                    bossLabel.setString("TIER 1: CRIMSON INTERCEPTOR");
+                }
+                else if (bossTier == 2) {
+                    bossmaxhp = 45; bossVelY = 3.8f; bossshootcooldown = 60; bosscoinreward = 1200;
+                    bossTint = Color(80, 220, 255);
+                    bossLabel.setString("TIER 2: COBALT DREADNOUGHT");
+                }
+                else if (bossTier == 3) {
+                    bossmaxhp = 70; bossVelY = 4.8f; bossshootcooldown = 40; bosscoinreward = 2500;
+                    bossTint = Color(210, 90, 255);
+                    bossLabel.setString("TIER 3: VOID LEVIATHAN");
+                }
+                else if (bossTier == 4) {
+                    bossmaxhp = 110; bossVelY = 6.0f; bossshootcooldown = 36; bosscoinreward = 10000;
+                    bossTint = Color(255, 200, 40);
+                    bossLabel.setString("FINAL BOSS: OMEGA OVERLORD");
+                }
+                bossHP = bossmaxhp;
+            }
+
+            if (bossActive) {
+                if (bossX > 620.f) {
+                    bossX -= 2.5f;
+                }
+                else {
+                    bossY += bossVelY;
+                    if (bossY < 45.f || bossY > 430.f) bossVelY = -bossVelY;
+                }
+
+                bossshoottimer++;
+                if (bossshoottimer >= bossshootcooldown) {
+                    bossshoottimer = 0;
+                    if (bossTier <= 2) {
+                        float spreadY[] = { -2.5f, 0.f, 2.5f };
+                        for (int s = 0; s < 3; s++) {
+                            bossBulletX.push_back(bossX);
+                            bossBulletY.push_back(bossY + 60.f);
+                            bossBulletVelX.push_back(-7.5f - bossTier);
+                            bossBulletVelY.push_back(spreadY[s]);
+                        }
+                    }
+                    else {
+                        float spreadY[] = { -4.2f, -2.1f, 0.f, 2.1f, 4.2f };
+                        for (int s = 0; s < 5; s++) {
+                            bossBulletX.push_back(bossX);
+                            bossBulletY.push_back(bossY + 60.f);
+                            bossBulletVelX.push_back(-8.5f - (bossTier == 4 ? 1.5f : 0.f));
+                            bossBulletVelY.push_back(spreadY[s]);
+                        }
+                    }
+                }
+
+                float bWidth = (bossTier == 4) ? 145.f : 120.f;
+                float bHeight = (bossTier == 4) ? 130.f : 110.f;
+
+                for (int i = 0; i < bulletX.size(); ) {
+                    if (bulletX[i] + 12.f >= bossX && bossX + bWidth >= bulletX[i] &&
+                        bulletY[i] + 4.f >= bossY && bossY + bHeight >= bulletY[i]) {
+                        bossHP--;
+                        expX.push_back(bulletX[i]);
+                        expY.push_back(bulletY[i]);
+                        expTimer.push_back(8.f);
+
+                        bulletX.erase(bulletX.begin() + i);
+                        bulletY.erase(bulletY.begin() + i);
+                        bulletvelX.erase(bulletvelX.begin() + i);
+                        bulletvelY.erase(bulletvelY.begin() + i);
+
+                        if (bossHP <= 0) {
+                            bossActive = false;
+                            score += 25 * bossTier;
+                            coins += bosscoinreward;
+                            SaveGamedata(coins, skinunlocked, equippedskin);
+                            bossBulletX.clear();
+                            bossBulletY.clear();
+                            bossBulletVelX.clear();
+                            bossBulletVelY.clear();
+                            expX.push_back(bossX + 35.f);
+                            expY.push_back(bossY + 35.f);
+                            expTimer.push_back(35.f);
+
+                            if (bossTier == 4) {
+                                totalRunKills = 0;
+                                bossTier = 0;
+                            }
+                            break;
+                        }
+                    }
+                    else {
+                        i++;
+                    }
+                }
+            }
+
+            FloatRect playerHitbox = jet.getGlobalBounds();
+            for (int i = 0; i < bossBulletX.size(); ) {
+                bossBulletX[i] += bossBulletVelX[i];
+                bossBulletY[i] += bossBulletVelY[i];
+
+                FloatRect bRect({ bossBulletX[i], bossBulletY[i] }, { 14.f, 8.f });
+                if (playerHitbox.findIntersection(bRect).has_value()) {
+                    hearts--;
+                    expX.push_back(bossBulletX[i]);
+                    expY.push_back(bossBulletY[i]);
+                    expTimer.push_back(12.f);
+                    bossBulletX.erase(bossBulletX.begin() + i);
+                    bossBulletY.erase(bossBulletY.begin() + i);
+                    bossBulletVelX.erase(bossBulletVelX.begin() + i);
+                    bossBulletVelY.erase(bossBulletVelY.begin() + i);
+                }
+                else if (bossBulletX[i] < -30.f || bossBulletY[i] < -30.f || bossBulletY[i] > 630.f) {
+                    bossBulletX.erase(bossBulletX.begin() + i);
+                    bossBulletY.erase(bossBulletY.begin() + i);
+                    bossBulletVelX.erase(bossBulletVelX.begin() + i);
+                    bossBulletVelY.erase(bossBulletVelY.begin() + i);
+                }
+                else {
+                    i++;
+                }
+            }
 
             //counting active obstacles on screen
             int activeCount = 0;
@@ -1105,6 +1301,13 @@ int main() {
                     obsY[i] = 0.f;
                     obsSpeed[i] = 0.f;
                 }
+                bossActive = false;
+                bossTier = 0;
+                totalRunKills = 0;
+                bossBulletX.clear();
+                bossBulletY.clear();
+                bossBulletVelX.clear();
+                bossBulletVelY.clear();
             }
 
         }
@@ -1182,13 +1385,50 @@ int main() {
                 window.draw(bulletSprite);
                 // bullet goes right and vanishes at the end of screen, if it isn't collided with anything
             }
+            // drawing active boss and boss projectiles
+            if (bossActive && bossTier >= 1 && bossTier <= 4) {
+                Sprite bossSprite(bossTextures[bossTier - 1]);
+                float drawW = (bossTier == 4) ? 145.f : 120.f;
+                float drawH = (bossTier == 4) ? 130.f : 110.f;
+
+                int bossFrameW = static_cast<int>(bossTextures[bossTier - 1].getSize().x) / 6;
+                int bossFrameH = static_cast<int>(bossTextures[bossTier - 1].getSize().y);
+
+                if (bossFrameW > 0 && bossFrameH > 0) {
+                    bossSprite.setTextureRect(IntRect({ currentenemyframe * bossFrameW, 0 }, { bossFrameW, bossFrameH }));
+                    bossSprite.setScale({
+                        drawW / static_cast<float>(bossFrameW),
+                        drawH / static_cast<float>(bossFrameH)
+                        });
+                }
+                bossSprite.setPosition({ bossX, bossY });
+                window.draw(bossSprite);
+
+                float hpRatio = static_cast<float>(bossHP) / static_cast<float>(bossmaxhp);
+                bossHpBar.setSize({ 320.f * hpRatio, 18.f });
+                bossHpBar.setFillColor(bossTint);
+                window.draw(bossHpBack);
+                window.draw(bossHpBar);
+                window.draw(bossLabel);
+            }
+
+            for (int i = 0; i < bossBulletX.size(); i++) {
+                CircleShape bOrb(6.f);
+                bOrb.setFillColor(Color(255, 60, 60));
+                bOrb.setOutlineColor(Color(255, 220, 100));
+                bOrb.setOutlineThickness(1.5f);
+                bOrb.setPosition({ bossBulletX[i], bossBulletY[i] });
+                window.draw(bOrb);
+            }
             // drawing explosions
             for (int i = 0;i < expX.size();i++) {
                 expSprite.setPosition({ expX[i],expY[i] });
                 window.draw(expSprite);
             }
-
         }
+
+
+    
         else if (gameState == 3) {
             //drawing end screen
             window.draw(gameoversprite);
