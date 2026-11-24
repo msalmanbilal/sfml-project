@@ -22,6 +22,18 @@ A 2D arcade jet-shooter game built in **C++** using **SFML 3** and **CMake**.
   * obstacles are coming from right side of screen randomly (depending on the difficulty level)
   * screen can be paused while gameplay
 
+## The Best Thing about the game
+
+You'll have to kill the boss jet after every 25 kill
+after first 25 kills, a boss summons
+after 50, an even stronger boss summons
+after 75,  a much stronger
+and after 100 kills, the strongest boss summons
+
+killing the more stronger boss will reward more number of coins
+killing final boss rewards 10,000 coins
+
+
 ## Tools used
 
 * **Language:** C++
