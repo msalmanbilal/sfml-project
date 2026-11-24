@@ -6,7 +6,7 @@
 #include<filesystem>
 #include<ctime>
 #include<cstdlib>
-
+#include<fstream>
 using namespace std;
 using namespace sf;
 
@@ -212,6 +212,26 @@ void Updatehoverbutton(RectangleShape& btn, Text& label, Vector2f mousePos,Color
     btn.setOutlineColor(hovered ? hoverOutline : baseOutline);
     btn.setOutlineThickness(hovered ? 3.f : 2.f);
 }
+void LoadGamedata(int& coins, bool skinunlocked[], int& equippedskin) {
+    ifstream inFile("savegame.txt");
+    if (inFile.is_open()) {
+        inFile >> coins >> equippedskin;
+        for (int i = 0;i < 5;i++) {
+            inFile >> skinunlocked[i];
+        }
+        inFile.close();
+    }
+}
+void SaveGamedata(int coins, const bool skinunlocked[], int equippedskin) {
+    ofstream outFile("savegame.txt");
+    if (outFile.is_open()) {
+        outFile << coins << " " << equippedskin << endl;
+        for (int i = 0;i < 5;i++) {
+            outFile << skinunlocked[i] << " ";
+    }
+        outFile.close();
+    }
+}
 
 
 int main() {
@@ -234,7 +254,7 @@ int main() {
     // font's path from Windows directory
     Font font;
     //sets up font style to 'Arial'
-    int fontLoad = font.openFromFile("/System/Library/Fonts/Supplemental/Arial.ttf");
+    int fontLoad = font.openFromFile("C:/Windows/Fonts/arial.ttf");
     /*
     since there is a clash between OS of the contributors so we added this || sign, so we don't have to update the file path everytime
     */
@@ -279,7 +299,7 @@ int main() {
     }
 
     Texture obstacles;
-    if (!obstacles.loadFromFile("obstacle.jpeg")) {
+    if (!obstacles.loadFromFile("obstacle.png")) {
         cout << "error loading obstacle texture!" << endl;
     }
 
@@ -430,11 +450,18 @@ int main() {
     int skinPrices[5] = { 0,1000,10000,50000,100000 };
     bool skinunlocked[5] = { true,false,false,false,false };
     int equippedskin = 0;
+    LoadGamedata(coins, skinunlocked, equippedskin);
     Texture skintexture[5];
     for (int i = 0;i < 5;i++) {
         if (!skintexture[i].loadFromFile(skinfiles[i])) {
             cout << "Warning : Could not load " << skinfiles[i] << endl;
         }
+    }
+    if (equippedskin >= 0 && equippedskin < 5 && skintexture[equippedskin].getSize().x > 0) {
+        jet.setTexture(skintexture[equippedskin], true);
+        playerFramewidth = static_cast<int>(skintexture[equippedskin].getSize().x) / totalPlayerframes;
+        playerFrameHeight = static_cast<int>(skintexture[equippedskin].getSize().y);
+        jet.setTextureRect(IntRect({ 0, 0 }, { playerFramewidth, playerFrameHeight }));
     }
 
     // 5 shop cards arranged in a 3-top and 2-bottom grid
@@ -1023,6 +1050,7 @@ int main() {
 
                     if (obsActive[i]) {
                         Sprite tempObs(obstacles);
+                        tempObs.setScale({ 45.f / static_cast<float>(obstacles.getSize().x),45.f / static_cast<float>(obstacles.getSize().y) });
                         tempObs.setPosition({ obsX[i], obsY[i] });
 
                         if (jetBounds.findIntersection(tempObs.getGlobalBounds()).has_value()) {
@@ -1142,6 +1170,7 @@ int main() {
             for (int i = 0; i < MAX_OBS; i++) {
                 if (obsActive[i]) {
                     Sprite obsSprite(obstacles);
+                    obsSprite.setScale({ 45.f / static_cast<float>(obstacles.getSize().x), 45.f / static_cast<float>(obstacles.getSize().y) });
                     obsSprite.setPosition({ obsX[i], obsY[i] });
                     window.draw(obsSprite);
                 }
@@ -1229,6 +1258,7 @@ int main() {
         window.display();
 
     }
+    SaveGamedata(coins, skinunlocked, equippedskin);
     menumusic.stop();
     return 0;
 }
