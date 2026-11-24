@@ -57,10 +57,14 @@ void Bullets(vector<float>& bulletX, vector<float>& bulletY,vector<float> &bulle
 
 }
 
-void Enemies(vector<float>& enemyX, vector<float>& enemyY, float enemySpeed, Clock& spawnClock, float spawnInterval,int& hearts) {
+void Enemies(vector<float>& enemyX, vector<float>& enemyY, float enemySpeed, Clock& spawnClock, float spawnInterval,int& hearts,bool bossActive) {
     
     //respawning enemies after time interval
-    if (spawnClock.getElapsedTime().asSeconds() >= spawnInterval) {
+    if (bossActive) {
+        spawnClock.restart();
+    }
+    //respawning enemies after time interval
+    else if (spawnClock.getElapsedTime().asSeconds() >= spawnInterval) {
         spawnClock.restart();
 
         //spawns an enemy on the right side at random Y height
@@ -1068,7 +1072,9 @@ int main() {
             Jet(jet, jetspeed, movingUp, movingDown, movingRight, movingLeft);
             Bullets(bulletX, bulletY, bulletvelX, bulletvelY);
             // Pass hearts here form the function (Pass by reference)
-            Enemies(enemyX, enemyY, enemySpeed, enemySpawnClock, enemySpawnInterval, hearts);
+            if (!bossActive) {
+                Enemies(enemyX, enemyY, enemySpeed, enemySpawnClock, enemySpawnInterval, hearts,bossActive);
+            }
             // Pass the score , killcount and coins from the function (Pass by reference)
             Collision(bulletX, bulletY, enemyX, enemyY, score, killcount, coins, heartregencount, expX, expY, expTimer, hearts, bulletvelX, bulletvelY, omniActive, omniTimer, jet.getPosition().x, jet.getPosition().y, 40.f, 40.f, totalRunKills, bossActive);
             UpdateExplosion(expX, expY, expTimer);
@@ -1105,6 +1111,12 @@ int main() {
                     bossLabel.setString("FINAL BOSS: OMEGA OVERLORD");
                 }
                 bossHP = bossmaxhp;
+                enemyX.clear();
+                enemyY.clear();
+                for (int i = 0; i < MAX_OBS; i++) {
+                    obsActive[i] = false;
+                }
+
             }
 
             if (bossActive) {
@@ -1218,7 +1230,7 @@ int main() {
             if (spawnCooldown > 0) {
                 spawnCooldown--;
             }
-            if (spawnCooldown == 0 && activeCount < maxOnScreen) {
+            if (!bossActive && spawnCooldown == 0 && activeCount < maxOnScreen) {
                 bool spawned = false;
                 for (int i = 0; i < MAX_OBS; i++) {
                     if (!obsActive[i] && !spawned) {
