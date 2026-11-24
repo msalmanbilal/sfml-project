@@ -4,6 +4,8 @@
 #include<vector>
 #include<iostream>
 #include<filesystem>
+#include<ctime>
+#include<cstdlib>
 
 using namespace std;
 using namespace sf;
@@ -214,6 +216,8 @@ void Updatehoverbutton(RectangleShape& btn, Text& label, Vector2f mousePos,Color
 
 int main() {
 
+    srand(static_cast<unsigned int>(time(0)));
+
     //building our jet and window
     RenderWindow window(VideoMode({ 800, 600 }), "Nebula Strike");
     window.setFramerateLimit(60);           //60 frame limit ensures the game runs at a smooth and predictable speed on any computer, otherwise the game might crash on low-processing pcs
@@ -230,7 +234,7 @@ int main() {
     // font's path from Windows directory
     Font font;
     //sets up font style to 'Arial'
-    int fontLoad = font.openFromFile("C:/Windows/Fonts/arial.ttf");
+    int fontLoad = font.openFromFile("/System/Library/Fonts/Supplemental/Arial.ttf");
     /*
     since there is a clash between OS of the contributors so we added this || sign, so we don't have to update the file path everytime
     */
@@ -246,6 +250,38 @@ int main() {
     vector<float>expX;
     vector<float>expY;
     vector<float>expTimer; // Tracks how long the explosion stays on the screen
+
+    int level = 1;
+    int maxOnScreen = 2;
+    if (level == 1) {
+        maxOnScreen = 2;
+    }
+    if (level == 2) {
+        maxOnScreen = 4;
+    }
+    if (level == 3) {
+        maxOnScreen = 6;
+    }
+
+    //new obstacle tracking
+    const int MAX_OBS = 15;
+    float obsX[MAX_OBS];
+    float obsY[MAX_OBS];
+    float obsSpeed[MAX_OBS];
+    bool obsActive[MAX_OBS];
+    int spawnCooldown = 0;
+
+    for (int i = 0; i < MAX_OBS; i++) {
+        obsX[i] = 0.f;
+        obsY[i] = 0.f;
+        obsSpeed[i] = 0.f;
+        obsActive[i] = false;
+    }
+
+    Texture obstacles;
+    if (!obstacles.loadFromFile("obstacle.jpeg")) {
+        cout << "error loading obstacle texture!" << endl;
+    }
 
     //===============================================
     //     HUD (Head up Display) Text Setup
@@ -477,6 +513,7 @@ int main() {
             600.f / static_cast<float>(gameOverTexture.getSize().y)
             });
     }
+
     // Live Final Score readout (center of my end screen image file)
     Text gameovertext(font);
     gameovertext.setString("FINAL SCORE: 0");
@@ -521,6 +558,7 @@ int main() {
     if (!enemyTexture.loadFromFile("enemy.png")) {
         cout << "Error loading enemy.png" << endl;
     }
+    
     Sprite enemyJets(enemyTexture);
     // will create the enemy planes png as 6 frame motion image and will give the effect of a video rather than an image
     int enemyframe = 6;
@@ -646,11 +684,7 @@ int main() {
     gameovermusic.setLooping(true);
     gameovermusic.setVolume(50.f);
 
-
-
-
-
-
+    
     while (window.isOpen()) {
 
         while (const optional event = window.pollEvent()) {
@@ -694,6 +728,8 @@ int main() {
                             heartregencount = 0; // reset the new counter
                             omniActive = false; // turn off powerup on death
                             omniTimer = 0;
+                            spawnCooldown = 0;
+
                             //Clear all active bullets and enemies from the screen
                             bulletX.clear();
                             bulletY.clear();
@@ -704,6 +740,13 @@ int main() {
                             expX.clear(); // clear explosion of the screen
                             expY.clear();
                             expTimer.clear();
+
+                            for (int i = 0; i < MAX_OBS; i++) {
+                                obsActive[i] = false;
+                                obsX[i] = 0.f;
+                                obsY[i] = 0.f;
+                                obsSpeed[i] = 0.f;
+                            }
 
                         }
                         else if (mainmenubutton.getGlobalBounds().contains(mousePosF)) {
@@ -718,6 +761,8 @@ int main() {
                             heartregencount = 0; // reset the new counter
                             omniActive = false; // turn off powerup on death
                             omniTimer = 0;
+                            spawnCooldown = 0;
+
                             //Clear all active bullets and enemies from the screen
                             bulletX.clear();
                             bulletY.clear();
@@ -728,6 +773,14 @@ int main() {
                             expX.clear(); // clear explosion of the screen
                             expY.clear();
                             expTimer.clear();
+
+                            for (int i = 0; i < MAX_OBS; i++) {
+                                obsActive[i] = false;
+                                obsX[i] = 0.f;
+                                obsY[i] = 0.f;
+                                obsSpeed[i] = 0.f;
+                            }
+
                         }
                         else if (endgamebutton.getGlobalBounds().contains(mousePosF)) {
                             window.close();
@@ -737,6 +790,12 @@ int main() {
                         if (easyButton.getGlobalBounds().contains(mousePosF)) {
                             enemySpeed = 4.0f;
                             enemySpawnInterval = 2.0f;
+                            maxOnScreen = 2;
+                            spawnCooldown = 0;
+                            for(int i = 0; i < MAX_OBS; i++) {
+                                obsActive[i] = false;
+                            }
+
                             menumusic.stop();
                             jet.setPosition({ 100.f, 285.f });
                             gameState = 2;
@@ -744,6 +803,12 @@ int main() {
                         else if (mediumButton.getGlobalBounds().contains(mousePosF)) {
                             enemySpeed = 6.5f;
                             enemySpawnInterval = 1.4f;
+                            maxOnScreen = 4;
+                            spawnCooldown = 0;
+                            for(int i = 0; i < MAX_OBS; i++) {
+                                obsActive[i] = false;
+                            }
+
                             menumusic.stop();
                             jet.setPosition({ 100.f, 285.f });
                             gameState = 2;
@@ -751,6 +816,12 @@ int main() {
                         else if (hardButton.getGlobalBounds().contains(mousePosF)) {
                             enemySpeed = 9.5f;
                             enemySpawnInterval = 0.85f;
+                            maxOnScreen = 6;
+                            spawnCooldown = 0;
+                            for(int i = 0; i < MAX_OBS; i++) {
+                                obsActive[i] = false;
+                            }
+
                             menumusic.stop();
                             jet.setPosition({ 100.f, 285.f });
                             gameState = 2;
@@ -913,6 +984,59 @@ int main() {
             // Pass the score , killcount and coins from the function (Pass by reference)
             Collision(bulletX, bulletY, enemyX, enemyY, score, killcount, coins, heartregencount, expX, expY, expTimer, hearts, bulletvelX, bulletvelY, omniActive, omniTimer, jet.getPosition().x, jet.getPosition().y, 40.f, 40.f);
             UpdateExplosion(expX, expY, expTimer);
+
+            //counting active obstacles on screen
+            int activeCount = 0;
+            for (int i = 0; i < MAX_OBS; i++) {
+                if (obsActive[i]) activeCount++;
+            }
+
+            //spawn random obstacles from the right edge up to a level cap
+            if (spawnCooldown > 0) {
+                spawnCooldown--;
+            }
+            if (spawnCooldown == 0 && activeCount < maxOnScreen) {
+                bool spawned = false;
+                for (int i = 0; i < MAX_OBS; i++) {
+                    if (!obsActive[i] && !spawned) {
+                        obsActive[i] = true;
+                        obsActive[i] = true;
+                        obsX[i] = static_cast<float>(window.getSize().x);
+                        obsY[i] = static_cast<float>(rand() % (window.getSize().y - 60));
+                        obsSpeed[i] = 4.f + static_cast<float>(rand() % 4);
+                        spawned = true;
+                    }
+                }
+                spawnCooldown = 45 + (rand() % 45);
+            }
+
+            //move obstacles left, check jet collisions, lose 1 heart, and spawn 1-sec explosion
+
+            FloatRect jetBounds = jet.getGlobalBounds();
+            for (int i = 0; i < MAX_OBS; i++) {
+                if (obsActive[i]) {
+                    obsX[i] -= obsSpeed[i];
+
+                    if (obsX[i] < -100.f) {
+                        obsActive[i] = false;
+                    }
+
+                    if (obsActive[i]) {
+                        Sprite tempObs(obstacles);
+                        tempObs.setPosition({ obsX[i], obsY[i] });
+
+                        if (jetBounds.findIntersection(tempObs.getGlobalBounds()).has_value()) {
+                            obsActive[i] = false;
+                            hearts--;
+
+                            expX.push_back(obsX[i]);
+                            expY.push_back(obsY[i]);
+                            expTimer.push_back(60.f); //60 frames=1 second at 60 FPS
+                        }
+                    }
+                }
+            }
+
             // Omni Timer Countdown
             if (omniActive == true) {
                 omniTimer--; // Count down 1 frame
@@ -920,6 +1044,7 @@ int main() {
                     omniActive = false; // Turn off after 5 seconds
                 }
             }
+
             //Game Over Logic 
             if (hearts <= 0) {
                 gameState = 3; // Send player back to Main Menu 
@@ -933,6 +1058,8 @@ int main() {
                 heartregencount = 0; // reset the new counter
                 omniActive = false; // turn off powerup on death
                 omniTimer = 0;
+                spawnCooldown = 0;
+
                 //Clear all active bullets and enemies from the screen
                 bulletX.clear();
                 bulletY.clear();
@@ -943,6 +1070,13 @@ int main() {
                 expX.clear(); // clear explosion of the screen
                 expY.clear();
                 expTimer.clear();
+
+                for (int i = 0; i < MAX_OBS; i++) {
+                    obsActive[i] = false;
+                    obsX[i] = 0.f;
+                    obsY[i] = 0.f;
+                    obsSpeed[i] = 0.f;
+                }
             }
 
         }
@@ -1002,6 +1136,15 @@ int main() {
             for (int i = 0; i < enemyX.size(); i++) {
                 enemyJets.setPosition({ enemyX[i], enemyY[i] });    //will make the enemy move from right to left
                 window.draw(enemyJets);
+            }
+
+            //drawing obstacles
+            for (int i = 0; i < MAX_OBS; i++) {
+                if (obsActive[i]) {
+                    Sprite obsSprite(obstacles);
+                    obsSprite.setPosition({ obsX[i], obsY[i] });
+                    window.draw(obsSprite);
+                }
             }
 
             //drawing bullets
