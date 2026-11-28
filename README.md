@@ -48,7 +48,7 @@ Game according to the proposal is made 100%, yet we have added some additional t
 
 ## Team & Contributions
 
-* **[Muhammad Salman Bilal ,26L-0688]** (macOS / VS Code)
+* **[Muhammad Salman Bilal]** (macOS / VS Code)
   * Setted up all the components of the game (jet, enemies, bullets shooting)
   * Made our jet move in all directions on screen, and made it shoot bullets to enemy to kill them
   * Made different game states (main menu, actual game and game over screen)
@@ -57,7 +57,7 @@ Game according to the proposal is made 100%, yet we have added some additional t
   * Made collisions to lose a heart
   * Made obstacles coming from right randomly
 
-* **[Faizan Hashmi, 26L-0663]** (Windows / Visual Studio)
+* **[Faizan Hashmi]** (Windows / Visual Studio)
   * Added images (sprites and textures) to replace the sample blocks
   * Added hearts and loss of heart when we miss enemy
   * Added kill counter and omni-directional shooter
@@ -66,7 +66,7 @@ Game according to the proposal is made 100%, yet we have added some additional t
   * Designed the look of every game state like main menu, end game etc
   * added slight animations
 
-* **[Laiba Qamar, 26L-0679]** (windows / Visual studio)
+* **[Laiba Qamar]** (windows / Visual studio)
   * made the window earlier
   * added the shop to purchase more skins
   * added different game states like you get a chance to choose difficulty level and then the gameplay accordingly
