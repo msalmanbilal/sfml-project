@@ -307,7 +307,7 @@ int main() {
     }
 
     Texture obstacles;
-    if (!obstacles.loadFromFile("obstacle.png")) {
+    if (!obstacles.loadFromFile("assets/obstacle.png")) {
         cout << "error loading obstacle texture!" << endl;
     }
 
@@ -318,7 +318,7 @@ int main() {
 
     // Coins Icon and Numeric Balance (Top left of Main menu)
     Texture coinTexture;
-    if (!coinTexture.loadFromFile("coin.png")) {
+    if (!coinTexture.loadFromFile("assets/coin.png")) {
         cout << "Error loading the coin.png!" << endl;
     }
     Sprite coinSprite(coinTexture);
@@ -388,9 +388,9 @@ int main() {
 
     // defining 6-segment scrolling background
     Texture bgTexture;
-    bool bgLoaded = bgTexture.loadFromFile("background.jpg");
-    if (!bgLoaded) bgLoaded = bgTexture.loadFromFile("background.jpg");
-    if (!bgLoaded) bgLoaded = bgTexture.loadFromFile("background.jpg");
+    bool bgLoaded = bgTexture.loadFromFile("assets/background.jpg");
+    if (!bgLoaded) bgLoaded = bgTexture.loadFromFile("assets/background.jpg");
+    if (!bgLoaded) bgLoaded = bgTexture.loadFromFile("assets/background.jpg");
     if (!bgLoaded) {
         cout << "Error loading background image!" << endl;
         cin.get();
@@ -415,7 +415,7 @@ int main() {
 
     //defining jet graphics
     Texture playerTexture;
-    if (!playerTexture.loadFromFile("player.png")) {
+    if (!playerTexture.loadFromFile("assets/player.png")) {
         cout << "Error loading player.png!" << endl;
         cin.get();
         return 1;
@@ -436,8 +436,8 @@ int main() {
     //               Skin shop and difficulty level
     // =============================================================
     Texture shopBgTexture, diffBgTexture;
-    if (!shopBgTexture.loadFromFile("shop.jpg"))cout << "Error loading shop.jpg!" << endl;
-    if (!diffBgTexture.loadFromFile("difficulty.jpg"))cout << "Error loading difficulty" << endl;
+    if (!shopBgTexture.loadFromFile("assets/shop.jpg"))cout << "Error loading shop.jpg!" << endl;
+    if (!diffBgTexture.loadFromFile("assets/difficulty.jpg"))cout << "Error loading difficulty" << endl;
 
     Sprite shopBgsprite(shopBgTexture);
     if (shopBgTexture.getSize().x > 0 && shopBgTexture.getSize().y > 0) {
@@ -453,7 +453,7 @@ int main() {
             600.f / static_cast<float>(diffBgTexture.getSize().y)
             });
     }
-    string skinfiles[5] = { "player.png","playerskin1.png","playerskin2.png","playerskin3.png","playerskin4.png" };
+    string skinfiles[5] = { "assets/player.png","assets/playerskin1.png","assets/playerskin2.png","assets/playerskin3.png","assets/playerskin4.png" };
     string skinfnames[5] = { "Standard","Crimson","Cobalt","Emerald","Phantom" };
     int skinPrices[5] = { 0,1000,10000,50000,100000 };
     bool skinunlocked[5] = { true,false,false,false,false };
@@ -510,7 +510,7 @@ int main() {
     backToMenuButton.setPosition({ 285.f, 540.f });
     //defining bullet graphics
     Texture bulletTexture;
-    if (!bulletTexture.loadFromFile("bullet.png")) {
+    if (!bulletTexture.loadFromFile("assets/bullet.png")) {
         cout << "Error loading bullet.png!" << endl;
         cin.get();
         return 1;
@@ -519,14 +519,14 @@ int main() {
 
     // defining heart graphics 
     Texture heartTexture;
-    if (!heartTexture.loadFromFile("heart.png")) {
+    if (!heartTexture.loadFromFile("assets/heart.png")) {
         cout << "Error loading heart.png!" << endl;
     }
     Sprite heartSprite(heartTexture);
 
     // defining explosion graphics
     Texture expTexture;
-    if (!expTexture.loadFromFile("explosion.png")) {
+    if (!expTexture.loadFromFile("assets/explosion.png")) {
         cout << "Error loading explosion.png!" << endl;
     }
     Sprite expSprite(expTexture);
@@ -535,9 +535,9 @@ int main() {
     //         Game over screen
     //==========================================
     Texture gameOverTexture;
-    bool gameoverloaded = gameOverTexture.loadFromFile("gameover.jpg");
-    if (!gameoverloaded) gameoverloaded = gameOverTexture.loadFromFile("gameover.jpg");
-    if (!gameoverloaded)gameoverloaded = gameOverTexture.loadFromFile("gameover.png");
+    bool gameoverloaded = gameOverTexture.loadFromFile("assets/gameover.jpg");
+    if (!gameoverloaded) gameoverloaded = gameOverTexture.loadFromFile("assets/gameover.jpg");
+    if (!gameoverloaded)gameoverloaded = gameOverTexture.loadFromFile("assets/gameover.png");
     if (!gameoverloaded) {
         cout << "Error : Loading the gameover image!" << endl;
     }
@@ -590,7 +590,7 @@ int main() {
 
     //defining enemy jets graphics
     Texture enemyTexture;
-    if (!enemyTexture.loadFromFile("enemy.png")) {
+    if (!enemyTexture.loadFromFile("assets/enemy.png")) {
         cout << "Error loading enemy.png" << endl;
     }
     
@@ -656,7 +656,7 @@ int main() {
     //                Main Menu SetUP
     // ========================================================
     Texture menuBgTexture;
-    if (!menuBgTexture.loadFromFile("menu_bg.jpg")) menuBgTexture.loadFromFile("background.jpg");
+    if (!menuBgTexture.loadFromFile("assets/menu_bg.jpg")) menuBgTexture.loadFromFile("assets/background.jpg");
     menuBgTexture.setRepeated(true);
 
     Sprite menuBgSprite(menuBgTexture);
@@ -669,7 +669,7 @@ int main() {
     }
 
     Texture titleLogoTexture;
-    bool titleLogoLoaded = titleLogoTexture.loadFromFile("title_logo.png");
+    bool titleLogoLoaded = titleLogoTexture.loadFromFile("assets/title_logo.png");
     Sprite titleLogoSprite(titleLogoTexture);
     if (titleLogoLoaded && titleLogoTexture.getSize().x > 0 && titleLogoTexture.getSize().y > 0) {
         titleLogoSprite.setScale({ 520.f / static_cast<float>(titleLogoTexture.getSize().x), 175.f / static_cast<float>(titleLogoTexture.getSize().y) });
@@ -736,7 +736,7 @@ int main() {
     //                Main Menu Background music
     //=============================================
     Music menumusic;
-    if (!menumusic.openFromFile("menu_music.ogg")) {
+    if (!menumusic.openFromFile("assets/menu_music.ogg")) {
         cout << "Error loading menu_music.ogg!" << endl;
     }
     menumusic.setLooping(true); // (Loops continously means if the audio ends it restarts it giving it an effect that it never ended)
@@ -747,7 +747,7 @@ int main() {
     //            Game Over Background Music
     //============================================
     Music gameovermusic;
-    if (!gameovermusic.openFromFile("menu_music.ogg")) {
+    if (!gameovermusic.openFromFile("assets/menu_music.ogg")) {
         cout << "Error loading menu_music.ogg!" << endl;
     }
     gameovermusic.setLooping(true);
@@ -755,7 +755,7 @@ int main() {
 
     // Bosses Texture defination 
     Texture bossTextures[4];
-    string bossFiles[4] = { "boss1.png","boss2.png","boss3.png","boss4.png" };
+    string bossFiles[4] = { "assets/boss1.png","assets/boss2.png","assets/boss3.png","assets/boss4.png" };
     for (int i = 0;i < 4;i++) {
         if (!bossTextures[i].loadFromFile(bossFiles[i])) {
             cout << "Warning : Could not load " << bossFiles[i] << endl;
